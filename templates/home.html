@@ -366,32 +366,44 @@
           {% set all_risks = [] %}
           {% for env in environments %}
             {% for risk in env.get('risks', []) %}
-              {% set risk_obj = {'env_name': env.name, 'env_id': env.env_id, 'id': risk.id, 'title': risk.title, 'severity': risk.severity, 'description': risk.description, 'affected_resources': risk.affected_resources, 'recommendation': risk.recommendation} %}
+              {% set risk_obj = {'env_name': env.name, 'env_id': env.env_id, 'region': env.region, 'id': risk.id, 'title': risk.title, 'severity': risk.severity, 'description': risk.description, 'affected_resources': risk.affected_resources, 'recommendation': risk.recommendation} %}
               {% set _ = all_risks.append(risk_obj) %}
             {% endfor %}
           {% endfor %}
           {% if all_risks %}
-          <div class="risks-list">
-            {% for risk in all_risks %}
-            <div class="risk-item-detailed {{ risk.severity }}">
-              <div class="risk-header">
-                <span class="risk-severity-badge {{ risk.severity }}">{{ risk.severity|upper }}</span>
-                <span class="risk-title">{{ risk.title }}</span>
-                <span class="risk-env">({{ risk.env_name }})</span>
-              </div>
-              <div class="risk-description">{{ risk.description }}</div>
-              <div class="risk-details">
-                <div class="risk-detail-row">
-                  <span class="risk-label-small">Affected Resources:</span>
-                  <span class="risk-resources">{{ risk.affected_resources|join(', ') }}</span>
-                </div>
-                <div class="risk-detail-row">
-                  <span class="risk-label-small">Recommendation:</span>
-                  <span class="risk-recommendation">{{ risk.recommendation }}</span>
-                </div>
-              </div>
-            </div>
-            {% endfor %}
+          <div class="risks-table-container" style="overflow-x: auto;">
+            <table class="risks-table" id="risksTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="title">Risk Title <span class="sort-indicator">⬍</span></th>
+                  <th class="sortable" data-sort="env_name">Environment <span class="sort-indicator">⬍</span></th>
+                  <th class="sortable" data-sort="region">Region <span class="sort-indicator">⬍</span></th>
+                  <th class="sortable" data-sort="severity">Severity <span class="sort-indicator">⬍</span></th>
+                  <th>Affected Resources</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for risk in all_risks %}
+                <tr class="risk-row risk-{{ risk.severity }}">
+                  <td class="risk-title-cell">{{ risk.title }}</td>
+                  <td class="risk-env-cell">{{ risk.env_name }}</td>
+                  <td class="risk-region-cell">{{ risk.region }}</td>
+                  <td class="risk-severity-cell">
+                    <span class="badge-severity badge-{{ risk.severity }}">{{ risk.severity|upper }}</span>
+                  </td>
+                  <td class="risk-resources-cell">
+                    <span title="{{ risk.affected_resources|join(', ') }}">
+                      {% if risk.affected_resources|length > 2 %}
+                        {{ risk.affected_resources|slice(2)|list|join(', ') }}... (+{{ risk.affected_resources|length - 2 }} more)
+                      {% else %}
+                        {{ risk.affected_resources|join(', ') }}
+                      {% endif %}
+                    </span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
           </div>
           {% else %}
           <div class="empty-state">No security risks detected.</div>
@@ -495,6 +507,80 @@ function toggleSection(event, sectionId) {
   section.classList.toggle('active');
   button.classList.toggle('active');
 }
+
+// Risk table sorting functionality
+let riskSortState = {};
+
+function initRiskTableSorting() {
+  const table = document.getElementById('risksTable');
+  if (!table) return;
+  
+  const headers = table.querySelectorAll('th.sortable');
+  headers.forEach(header => {
+    header.addEventListener('click', () => {
+      const sortKey = header.dataset.sort;
+      sortRisksTable(sortKey, header);
+    });
+  });
+}
+
+function sortRisksTable(sortKey, headerElement) {
+  const table = document.getElementById('risksTable');
+  if (!table) return;
+  
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  
+  // Determine sort direction
+  const headers = table.querySelectorAll('th.sortable');
+  headers.forEach(h => {
+    h.classList.remove('sort-asc', 'sort-desc');
+  });
+  
+  const isCurrentlySortedAsc = riskSortState[sortKey] === 'asc';
+  const newDirection = isCurrentlySortedAsc ? 'desc' : 'asc';
+  riskSortState[sortKey] = newDirection;
+  
+  headerElement.classList.add(`sort-${newDirection}`);
+  
+  // Sort rows
+  rows.sort((a, b) => {
+    let aVal = '';
+    let bVal = '';
+    
+    if (sortKey === 'title') {
+      aVal = a.querySelector('.risk-title-cell').textContent.trim();
+      bVal = b.querySelector('.risk-title-cell').textContent.trim();
+    } else if (sortKey === 'env_name') {
+      aVal = a.querySelector('.risk-env-cell').textContent.trim();
+      bVal = b.querySelector('.risk-env-cell').textContent.trim();
+    } else if (sortKey === 'region') {
+      aVal = a.querySelector('.risk-region-cell').textContent.trim();
+      bVal = b.querySelector('.risk-region-cell').textContent.trim();
+    } else if (sortKey === 'severity') {
+      const severityOrder = { 'HIGH': 1, 'MEDIUM': 2, 'LOW': 3 };
+      aVal = severityOrder[a.querySelector('.badge-severity').textContent.trim()] || 999;
+      bVal = severityOrder[b.querySelector('.badge-severity').textContent.trim()] || 999;
+    }
+    
+    if (typeof aVal === 'string') {
+      aVal = aVal.toLowerCase();
+      bVal = bVal.toLowerCase();
+    }
+    
+    if (newDirection === 'asc') {
+      return aVal > bVal ? 1 : aVal < bVal ? -1 : 0;
+    } else {
+      return aVal < bVal ? 1 : aVal > bVal ? -1 : 0;
+    }
+  });
+  
+  // Re-append sorted rows
+  rows.forEach(row => tbody.appendChild(row));
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', initRiskTableSorting);
 </script>
 
 {% endblock %}

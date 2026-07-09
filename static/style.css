@@ -1028,6 +1028,117 @@ body {
   word-break: break-word;
 }
 
+/* Risk table styling */
+.risks-table-container {
+  margin-top: 1rem;
+}
+
+.risks-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.risks-table th {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 0.8rem;
+  border-bottom: 2px solid var(--border);
+  background: var(--bg-panel);
+  cursor: pointer;
+  user-select: none;
+}
+
+.risks-table th.sortable:hover {
+  background: var(--bg-panel-raised);
+}
+
+.sort-indicator {
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-size: 0.7rem;
+  opacity: 0.5;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.risks-table th.sort-asc .sort-indicator {
+  opacity: 1;
+  transform: rotate(180deg);
+}
+
+.risks-table th.sort-desc .sort-indicator {
+  opacity: 1;
+}
+
+.risks-table td {
+  padding: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.risks-table tr:last-child td {
+  border-bottom: none;
+}
+
+.risks-table tbody tr:hover td {
+  background: var(--bg-panel-raised);
+}
+
+.risk-title-cell {
+  font-weight: 600;
+  max-width: 300px;
+}
+
+.risk-env-cell,
+.risk-region-cell {
+  font-family: var(--mono);
+  font-size: 0.83rem;
+  color: var(--text-dim);
+}
+
+.risk-severity-cell {
+  text-align: center;
+}
+
+.badge-severity {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-severity.badge-high {
+  background: rgba(224, 103, 79, 0.25);
+  color: var(--danger);
+}
+
+.badge-severity.badge-medium {
+  background: rgba(224, 184, 63, 0.25);
+  color: var(--warn);
+}
+
+.badge-severity.badge-low {
+  background: rgba(78, 201, 143, 0.25);
+  color: var(--ok);
+}
+
+.risk-resources-cell {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .dashboard-layout {
