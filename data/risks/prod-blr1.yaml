@@ -1,0 +1,9 @@
+risks:
+  - id: RISK-003
+    env_id: prod-blr1
+    title: "Insecure TLS version 1.0 used"
+    severity: high
+    description: "TLS 1.0 is deprecated and contains known vulnerabilities"
+    affected_resources: ["load-balancer-blr1", "api-server-blr1"]
+    recommendation: "Upgrade to TLS 1.2 or higher"
+    created_at: "2024-02-01"

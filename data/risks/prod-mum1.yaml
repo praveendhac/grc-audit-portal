@@ -1,0 +1,18 @@
+risks:
+  - id: RISK-001
+    env_id: prod-mum1
+    title: "Port 21/tcp (FTP) open"
+    severity: high
+    description: "FTP service is exposed on port 21, which transmits credentials in plaintext"
+    affected_resources: ["10.0.1.5", "10.0.2.10"]
+    recommendation: "Disable FTP and use SFTP instead"
+    created_at: "2024-01-20"
+
+  - id: RISK-002
+    env_id: prod-mum1
+    title: "Wide open CIDR 0.0.0.0/0"
+    severity: high
+    description: "Security group allows inbound traffic from anywhere (0.0.0.0/0)"
+    affected_resources: ["sg-prod-mum1-web", "sg-prod-mum1-db"]
+    recommendation: "Restrict CIDR to specific IP ranges or security groups"
+    created_at: "2024-01-22"
