@@ -102,6 +102,9 @@ body {
   font-weight: 700;
   color: var(--text);
 }
+.stat-value.stat-danger { color: var(--danger); }
+.stat-value.stat-warning { color: var(--warn); }
+.stat-value.stat-ok { color: var(--ok); }
 
 /* ---------- panels / cards ---------- */
 .panel {

@@ -11,7 +11,7 @@
     <nav class="sidebar-nav">
       <button class="nav-item nav-main active" data-view="overview" onclick="switchView('overview', event)">
         <span class="icon">📊</span>
-        <span>MAIN</span>
+        <span>OVERALL SUMMARY</span>
       </button>
 
       <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'environments-list')">
@@ -68,7 +68,7 @@
       <div id="view-overview" class="view-panel active">
         <div class="view-header">
           <h1>Overall Summary</h1>
-          <p class="view-subtitle">Summary of all environments and vendors</p>
+          <p class="view-subtitle">Combined metrics across all environments, vendors, and risks</p>
         </div>
         
         <div class="stat-strip">
@@ -84,11 +84,41 @@
               <div class="stat-label">Total Vendors</div>
             <div class="stat-value">{{ total_customers }}</div>
           </div>
+          <div class="stat-cell">
+            <div class="stat-label">High Risks</div>
+            <div class="stat-value stat-danger">{{ high_risk_count }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Medium Risks</div>
+            <div class="stat-value stat-warning">{{ medium_risk_count }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Low Risks</div>
+            <div class="stat-value stat-ok">{{ low_risk_count }}</div>
+          </div>
         </div>
 
         <div class="grid-2">
           <div class="panel">
-            <div class="section-title">Environments by Status</div>
+            <div class="section-title">Risk Summary</div>
+            <div class="risk-grid">
+              <div class="risk-card high">
+                <span class="risk-label">High Risk</span>
+                <span class="risk-count">{{ high_risk_count }}</span>
+              </div>
+              <div class="risk-card medium">
+                <span class="risk-label">Medium Risk</span>
+                <span class="risk-count">{{ medium_risk_count }}</span>
+              </div>
+              <div class="risk-card low">
+                <span class="risk-label">Low Risk</span>
+                <span class="risk-count">{{ low_risk_count }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">Environment Status</div>
             <div class="status-list">
               {% set status_groups = {} %}
               {% for env in environments %}
@@ -105,7 +135,9 @@
               {% endfor %}
             </div>
           </div>
+        </div>
 
+        <div class="grid-2">
           <div class="panel">
             <div class="section-title">Vendor Tiers</div>
             <div class="tier-list">
