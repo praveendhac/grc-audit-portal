@@ -1,45 +1,59 @@
 hierarchy:
   name: APAC CEO & Global CTO
   title: APAC CEO & Global CTO
+  person: Rajesh Sharma
   children:
     - name: Head of Security
       title: Head of Information Security
+      person: Priya Nair
       children:
         - name: Cloud Security
           title: Cloud Security Team Lead
+          person: Ankit Verma
           children:
             - name: Infra Hardening
               title: Infrastructure Security Engineer
+              person: Rohan Das
               children: []
             - name: IAM & Access Control
-              title: Identity & Access Management Engineer
+              title: IAM Engineer
+              person: Meera Iyer
               children: []
         - name: AppSec
           title: Application Security Team Lead
+          person: Sunita Rao
           children:
             - name: SAST / DAST
               title: Application Security Engineer
+              person: Siddharth Kumar
               children: []
             - name: Pen Testing
               title: Penetration Testing Engineer
+              person: Neha Gupta
               children: []
         - name: GRC
-          title: Governance, Risk & Compliance Lead
+          title: GRC Lead
+          person: Vikram Mehta
           children:
             - name: Risk Management
               title: Risk Analyst
+              person: Arjun Nair
               children: []
             - name: Compliance Audit
               title: Compliance Analyst
+              person: Pooja Sharma
               children: []
     - name: VP Engineering
       title: Vice President of Engineering
+      person: Arun Patel
       children:
         - name: DevOps
           title: DevOps Team Lead
+          person: Kavita Singh
           children: []
         - name: Platform Engineering
           title: Platform Engineering Lead
+          person: Deepak Joshi
           children: []
 
 teams:

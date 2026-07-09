@@ -478,16 +478,19 @@
       </div>
 
       <!-- Team Hierarchy View -->
-      {% macro render_node(node) %}
+      {% macro render_node(node, is_root=False) %}
       <div class="org-node-wrap">
+        {% if not is_root %}<div class="org-connector-v"></div>{% endif %}
         <div class="org-node">
           <div class="org-node-name">{{ node.name }}</div>
           <div class="org-node-title">{{ node.title }}</div>
+          {% if node.person %}<div class="org-node-person">{{ node.person }}</div>{% endif %}
         </div>
         {% if node.children %}
+        <div class="org-connector-v"></div>
         <div class="org-children">
           {% for child in node.children %}
-          {{ render_node(child) }}
+          {{ render_node(child, is_root=False) }}
           {% endfor %}
         </div>
         {% endif %}
@@ -503,7 +506,7 @@
           {% if team_hierarchy %}
           <div class="org-tree-scroll">
             <div class="org-tree">
-              {{ render_node(team_hierarchy) }}
+              {{ render_node(team_hierarchy, is_root=True) }}
             </div>
           </div>
           {% else %}
@@ -626,6 +629,24 @@ function switchView(viewName, event) {
   if (activeNav) {
     activeNav.classList.add('active');
   }
+
+  if (viewName === 'team-hierarchy') {
+    requestAnimationFrame(fixOrgChartLines);
+  }
+}
+
+function fixOrgChartLines() {
+  document.querySelectorAll('.org-children').forEach(container => {
+    const children = Array.from(container.querySelectorAll(':scope > .org-node-wrap'));
+    if (children.length < 2) return;
+    const containerRect = container.getBoundingClientRect();
+    const firstRect = children[0].getBoundingClientRect();
+    const lastRect  = children[children.length - 1].getBoundingClientRect();
+    const leftPx  = (firstRect.left  + firstRect.width  / 2) - containerRect.left;
+    const rightPx = containerRect.right - (lastRect.left + lastRect.width / 2);
+    container.style.setProperty('--bar-left',  leftPx  + 'px');
+    container.style.setProperty('--bar-right', rightPx + 'px');
+  });
 }
 
 function toggleSection(event, sectionId) {
