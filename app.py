@@ -8,6 +8,7 @@ app.secret_key = "dev-secret-key-change-me"  # replace before any real deploymen
 
 DATA_FILE = os.path.join(os.path.dirname(__file__), "data", "environments.yaml")
 RISKS_FILE = os.path.join(os.path.dirname(__file__), "data", "risks.yaml")
+CUSTOMERS_DIR = os.path.join(os.path.dirname(__file__), "data", "customers")
 
 STATUS_CHOICES = ["active", "suspended", "offboarded"]
 TIER_CHOICES = ["enterprise", "standard", "trial"]
@@ -43,6 +44,25 @@ def save_risks(data):
         yaml.safe_dump(data, f, sort_keys=False, default_flow_style=False)
 
 
+def load_customers(env_id):
+    """Load customers for a specific environment"""
+    customer_file = os.path.join(CUSTOMERS_DIR, f"{env_id}.yaml")
+    if not os.path.exists(customer_file):
+        return []
+    with open(customer_file, "r") as f:
+        data = yaml.safe_load(f) or {"customers": []}
+    return data.get("customers", [])
+
+
+def save_customers(env_id, customers):
+    """Save customers for a specific environment"""
+    customer_file = os.path.join(CUSTOMERS_DIR, f"{env_id}.yaml")
+    os.makedirs(CUSTOMERS_DIR, exist_ok=True)
+    data = {"customers": customers}
+    with open(customer_file, "w") as f:
+        yaml.safe_dump(data, f, sort_keys=False, default_flow_style=False)
+
+
 def find_environment(data, env_id):
     for env in data["environments"]:
         if env["env_id"] == env_id:
@@ -70,6 +90,11 @@ def dashboard():
     """New dashboard with sidebar navigation"""
     data = load_data()
     envs = data["environments"]
+    
+    # Load customers from separate files for each environment
+    for env in envs:
+        env_id = env["env_id"]
+        env["customers"] = load_customers(env_id)
     
     # Load risks from separate file
     risks_data = load_risks()
@@ -146,6 +171,8 @@ def view_environment(env_id):
     if not env:
         flash("Environment not found.", "error")
         return redirect(url_for("index"))
+    # Load customers from separate file
+    env["customers"] = load_customers(env_id)
     return render_template("environment.html", env=env, tier_choices=TIER_CHOICES)
 
 
@@ -188,6 +215,11 @@ def new_customer(env_id):
     if not env:
         flash("Environment not found.", "error")
         return redirect(url_for("index"))
+    
+    # Load customers from separate file
+    customers = load_customers(env_id)
+    env["customers"] = customers
+    
     if request.method == "POST":
         customer_id = request.form["customer_id"].strip()
         if find_customer(env, customer_id):
@@ -204,8 +236,8 @@ def new_customer(env_id):
             "status": request.form["status"],
             "tags": [t.strip() for t in request.form.get("tags", "").split(",") if t.strip()],
         }
-        env.setdefault("customers", []).append(customer)
-        save_data(data)
+        customers.append(customer)
+        save_customers(env_id, customers)
         flash(f"Customer '{customer['name']}' added to {env['name']}.", "success")
         return redirect(url_for("view_environment", env_id=env_id))
     return render_template("customer_form.html", env=env, customer=None,
@@ -219,6 +251,11 @@ def edit_customer(env_id, customer_id):
     if not env:
         flash("Environment not found.", "error")
         return redirect(url_for("index"))
+    
+    # Load customers from separate file
+    customers = load_customers(env_id)
+    env["customers"] = customers
+    
     customer = find_customer(env, customer_id)
     if not customer:
         flash("Customer not found.", "error")
@@ -232,7 +269,7 @@ def edit_customer(env_id, customer_id):
         customer["contact_email"] = request.form["contact_email"].strip()
         customer["status"] = request.form["status"]
         customer["tags"] = [t.strip() for t in request.form.get("tags", "").split(",") if t.strip()]
-        save_data(data)
+        save_customers(env_id, customers)
         flash(f"Customer '{customer['name']}' updated.", "success")
         return redirect(url_for("view_environment", env_id=env_id))
     return render_template("customer_form.html", env=env, customer=customer,
@@ -241,14 +278,18 @@ def edit_customer(env_id, customer_id):
 
 @app.route("/environments/<env_id>/customers/<customer_id>/delete", methods=["POST"])
 def delete_customer(env_id, customer_id):
-    data = load_data()
-    env = find_environment(data, env_id)
-    if env:
-        customer = find_customer(env, customer_id)
-        env["customers"] = [c for c in env.get("customers", []) if c["customer_id"] != customer_id]
-        save_data(data)
-        if customer:
-            flash(f"Customer '{customer['name']}' removed.", "success")
+    customers = load_customers(env_id)
+    customer = None
+    for c in customers:
+        if c["customer_id"] == customer_id:
+            customer = c
+            break
+    
+    if customer:
+        customers = [c for c in customers if c["customer_id"] != customer_id]
+        save_customers(env_id, customers)
+        flash(f"Customer '{customer['name']}' removed.", "success")
+    
     return redirect(url_for("view_environment", env_id=env_id))
 
 
@@ -260,7 +301,9 @@ def all_customers():
     query = request.args.get("q", "").strip().lower()
     rows = []
     for env in data["environments"]:
-        for c in env.get("customers", []):
+        # Load customers from separate file
+        env_customers = load_customers(env["env_id"])
+        for c in env_customers:
             if query and query not in c["name"].lower() and query not in c["customer_id"].lower():
                 continue
             rows.append({"env_id": env["env_id"], "env_name": env["name"], **c})

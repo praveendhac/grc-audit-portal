@@ -1,0 +1,19 @@
+customers:
+  - customer_id: CUST-1001
+    name: "Acme Fintech Pvt Ltd"
+    tier: enterprise
+    onboarded_date: "2024-03-01"
+    business_unit: payments
+    contact_name: "Ravi Kumar"
+    contact_email: ravi.kumar@acmefintech.com
+    status: active
+    tags: [pci-in-scope, high-priority]
+  - customer_id: CUST-1002
+    name: "Bright Retail Solutions"
+    tier: standard
+    onboarded_date: "2024-06-12"
+    business_unit: lending
+    contact_name: "Sita Rao"
+    contact_email: sita.rao@brightretail.in
+    status: active
+    tags: []

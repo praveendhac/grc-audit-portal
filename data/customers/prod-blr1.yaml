@@ -1,0 +1,10 @@
+customers:
+  - customer_id: CUST-2001
+    name: "Nova Insurance Tech"
+    tier: enterprise
+    onboarded_date: "2025-01-10"
+    business_unit: insurance
+    contact_name: "Anil Mehta"
+    contact_email: anil.mehta@novains.com
+    status: active
+    tags: [gdpr-relevant]
