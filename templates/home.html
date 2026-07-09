@@ -47,6 +47,22 @@
         </button>
       </div>
 
+      <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'security-team-list')">
+        <span class="icon">🛡️</span>
+        <span>SECURITY TEAM</span>
+        <span class="toggle-arrow">▼</span>
+      </button>
+      <div id="security-team-list" class="nav-subsection">
+        <button class="nav-item nav-subitem" data-view="team-hierarchy" onclick="switchView('team-hierarchy', event)">
+          <span class="icon">🌳</span>
+          <span>Team Hierarchy</span>
+        </button>
+        <button class="nav-item nav-subitem" data-view="teams" onclick="switchView('teams', event)">
+          <span class="icon">👥</span>
+          <span>Teams</span>
+        </button>
+      </div>
+
       <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'compliance-list')">
         <span class="icon">✓</span>
         <span>COMPLIANCE SCOPE</span>
@@ -459,6 +475,87 @@
           <div class="empty-state">All environments have compliance scope defined.</div>
           {% endif %}
         </div>
+      </div>
+
+      <!-- Team Hierarchy View -->
+      {% macro render_node(node) %}
+      <div class="org-node-wrap">
+        <div class="org-node">
+          <div class="org-node-name">{{ node.name }}</div>
+          <div class="org-node-title">{{ node.title }}</div>
+        </div>
+        {% if node.children %}
+        <div class="org-children">
+          {% for child in node.children %}
+          {{ render_node(child) }}
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endmacro %}
+      <div id="view-team-hierarchy" class="view-panel">
+        <div class="view-header">
+          <h1>Team Hierarchy</h1>
+          <p class="view-subtitle">Organisational structure of the security and engineering teams</p>
+        </div>
+        <div class="panel">
+          <div class="section-title">Org Chart</div>
+          {% if team_hierarchy %}
+          <div class="org-tree-scroll">
+            <div class="org-tree">
+              {{ render_node(team_hierarchy) }}
+            </div>
+          </div>
+          {% else %}
+          <div class="empty-state">No hierarchy data available.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Teams View -->
+      <div id="view-teams" class="view-panel">
+        <div class="view-header">
+          <h1>Teams</h1>
+          <p class="view-subtitle">All security and engineering teams</p>
+        </div>
+        <div class="stat-strip" style="grid-template-columns: repeat({{ [teams|length, 4]|min }}, 1fr);">
+          <div class="stat-cell">
+            <div class="stat-label">Total Teams</div>
+            <div class="stat-value">{{ teams|length }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Total Headcount</div>
+            <div class="stat-value">{{ teams | sum(attribute='size') }}</div>
+          </div>
+        </div>
+        {% if teams %}
+        <div class="teams-grid">
+          {% for team in teams %}
+          <div class="team-card">
+            <div class="team-card-header">
+              <span class="team-name">{{ team.name }}</span>
+              <span class="team-size-badge">{{ team.size }} members</span>
+            </div>
+            <div class="team-meta">
+              <span class="team-meta-label">Lead:</span>
+              <span class="team-meta-value">{{ team.lead }}</span>
+            </div>
+            {% if team.focus_areas %}
+            <div class="team-focus">
+              <div class="team-focus-label">Focus Areas</div>
+              <div class="team-tags">
+                {% for area in team.focus_areas %}
+                <span class="team-tag">{{ area }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">No teams defined.</div>
+        {% endif %}
       </div>
 
       <!-- Compliance Overview -->

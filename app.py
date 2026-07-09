@@ -9,6 +9,7 @@ app.secret_key = "dev-secret-key-change-me"  # replace before any real deploymen
 DATA_FILE = os.path.join(os.path.dirname(__file__), "data", "environments.yaml")
 RISKS_DIR = os.path.join(os.path.dirname(__file__), "data", "risks")
 CUSTOMERS_DIR = os.path.join(os.path.dirname(__file__), "data", "customers")
+SECURITY_TEAM_FILE = os.path.join(os.path.dirname(__file__), "data", "security_team.yaml")
 
 STATUS_CHOICES = ["active", "suspended", "offboarded"]
 TIER_CHOICES = ["enterprise", "standard", "trial"]
@@ -47,6 +48,15 @@ def save_risks(env_id, risks):
     data = {"risks": risks}
     with open(risk_file, "w") as f:
         yaml.safe_dump(data, f, sort_keys=False, default_flow_style=False)
+
+
+def load_security_team():
+    """Load security team hierarchy and teams list"""
+    if not os.path.exists(SECURITY_TEAM_FILE):
+        return {"hierarchy": None, "teams": []}
+    with open(SECURITY_TEAM_FILE, "r") as f:
+        data = yaml.safe_load(f) or {}
+    return {"hierarchy": data.get("hierarchy"), "teams": data.get("teams", [])}
 
 
 def load_customers(env_id):
@@ -111,7 +121,9 @@ def dashboard():
     high_risk_count = sum(1 for r in all_risks if r.get("severity") == "high")
     medium_risk_count = sum(1 for r in all_risks if r.get("severity") == "medium")
     low_risk_count = sum(1 for r in all_risks if r.get("severity") == "low")
-    
+
+    security_team = load_security_team()
+
     stats = {
         "env_count": len(envs),
         "customer_count": total_customers,
@@ -126,7 +138,9 @@ def dashboard():
         active_count=active_count,
         high_risk_count=high_risk_count,
         medium_risk_count=medium_risk_count,
-        low_risk_count=low_risk_count
+        low_risk_count=low_risk_count,
+        team_hierarchy=security_team["hierarchy"],
+        teams=security_team["teams"]
     )
 
 

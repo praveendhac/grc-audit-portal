@@ -1163,6 +1163,158 @@ body {
   text-overflow: ellipsis;
 }
 
+/* ---------- org chart tree ---------- */
+.org-tree-scroll {
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+.org-tree {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+}
+.org-node-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.org-node {
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  min-width: 140px;
+  max-width: 180px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  transition: border-color 0.15s;
+}
+.org-node:hover {
+  border-color: var(--accent);
+}
+.org-node-name {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.org-node-title {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  margin-top: 0.2rem;
+  line-height: 1.3;
+}
+/* vertical connector from node down to children bar */
+.org-node-wrap > .org-node::after {
+  content: '';
+  display: block;
+  width: 2px;
+  height: 1rem;
+  background: var(--border);
+  margin: 0 auto;
+}
+/* horizontal bar above children */
+.org-children {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+  padding-top: 0;
+}
+.org-children::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--child-first, 50%) + 90px);
+  right: calc(100% - var(--child-last, 50%) - 90px);
+  height: 2px;
+  background: var(--border);
+}
+/* vertical connector from horizontal bar down to each child */
+.org-children > .org-node-wrap::before {
+  content: '';
+  display: block;
+  width: 2px;
+  height: 1rem;
+  background: var(--border);
+  margin: 0 auto;
+}
+
+/* ---------- teams grid ---------- */
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.team-card {
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.2rem 1.4rem;
+  transition: border-color 0.15s;
+}
+.team-card:hover {
+  border-color: var(--accent);
+}
+.team-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+.team-name {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.team-size-badge {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  background: rgba(232, 163, 61, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(232, 163, 61, 0.3);
+  border-radius: 12px;
+  padding: 0.15rem 0.6rem;
+}
+.team-meta {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+}
+.team-meta-label {
+  color: var(--text-dim);
+  margin-right: 0.3rem;
+}
+.team-meta-value {
+  color: var(--text);
+}
+.team-focus-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+}
+.team-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.team-tag {
+  font-size: 0.72rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  color: var(--text-dim);
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .dashboard-layout {

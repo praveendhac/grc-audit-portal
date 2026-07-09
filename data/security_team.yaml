@@ -1,0 +1,90 @@
+hierarchy:
+  name: APAC CEO & Global CTO
+  title: APAC CEO & Global CTO
+  children:
+    - name: Head of Security
+      title: Head of Information Security
+      children:
+        - name: Cloud Security
+          title: Cloud Security Team Lead
+          children:
+            - name: Infra Hardening
+              title: Infrastructure Security Engineer
+              children: []
+            - name: IAM & Access Control
+              title: Identity & Access Management Engineer
+              children: []
+        - name: AppSec
+          title: Application Security Team Lead
+          children:
+            - name: SAST / DAST
+              title: Application Security Engineer
+              children: []
+            - name: Pen Testing
+              title: Penetration Testing Engineer
+              children: []
+        - name: GRC
+          title: Governance, Risk & Compliance Lead
+          children:
+            - name: Risk Management
+              title: Risk Analyst
+              children: []
+            - name: Compliance Audit
+              title: Compliance Analyst
+              children: []
+    - name: VP Engineering
+      title: Vice President of Engineering
+      children:
+        - name: DevOps
+          title: DevOps Team Lead
+          children: []
+        - name: Platform Engineering
+          title: Platform Engineering Lead
+          children: []
+
+teams:
+  - id: cloud-security
+    name: Cloud Security
+    lead: Head of Security
+    size: 4
+    focus_areas:
+      - Infrastructure Hardening
+      - IAM & Access Control
+      - Cloud Posture Management
+      - Secrets Management
+  - id: appsec
+    name: Application Security
+    lead: Head of Security
+    size: 3
+    focus_areas:
+      - SAST / DAST Scanning
+      - Penetration Testing
+      - Secure Code Review
+      - Dependency Audits
+  - id: grc
+    name: Governance, Risk & Compliance
+    lead: Head of Security
+    size: 3
+    focus_areas:
+      - Risk Assessment
+      - Compliance Audits
+      - Policy Management
+      - Vendor Risk Reviews
+  - id: devops
+    name: DevOps
+    lead: VP Engineering
+    size: 5
+    focus_areas:
+      - CI/CD Pipeline Security
+      - Container Security
+      - Infrastructure as Code
+      - Incident Response
+  - id: platform
+    name: Platform Engineering
+    lead: VP Engineering
+    size: 4
+    focus_areas:
+      - Kubernetes Management
+      - Observability & Monitoring
+      - Service Mesh
+      - Environment Provisioning
