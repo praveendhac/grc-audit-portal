@@ -7,6 +7,7 @@ app = Flask(__name__)
 app.secret_key = "dev-secret-key-change-me"  # replace before any real deployment
 
 DATA_FILE = os.path.join(os.path.dirname(__file__), "data", "environments.yaml")
+RISKS_FILE = os.path.join(os.path.dirname(__file__), "data", "risks.yaml")
 
 STATUS_CHOICES = ["active", "suspended", "offboarded"]
 TIER_CHOICES = ["enterprise", "standard", "trial"]
@@ -25,6 +26,20 @@ def load_data():
 
 def save_data(data):
     with open(DATA_FILE, "w") as f:
+        yaml.safe_dump(data, f, sort_keys=False, default_flow_style=False)
+
+
+def load_risks():
+    if not os.path.exists(RISKS_FILE):
+        return {"risks": []}
+    with open(RISKS_FILE, "r") as f:
+        data = yaml.safe_load(f) or {"risks": []}
+    data.setdefault("risks", [])
+    return data
+
+
+def save_risks(data):
+    with open(RISKS_FILE, "w") as f:
         yaml.safe_dump(data, f, sort_keys=False, default_flow_style=False)
 
 
@@ -55,13 +70,23 @@ def dashboard():
     """New dashboard with sidebar navigation"""
     data = load_data()
     envs = data["environments"]
+    
+    # Load risks from separate file
+    risks_data = load_risks()
+    all_risks = risks_data.get("risks", [])
+    
+    # Merge risks with environments by env_id
+    for env in envs:
+        env_id = env["env_id"]
+        env["risks"] = [r for r in all_risks if r.get("env_id") == env_id]
+    
     total_customers = sum(len(e.get("customers", [])) for e in envs)
     active_count = sum(1 for e in envs if e.get("status") == "active")
     
     # Calculate risk metrics
-    high_risk_count = sum(1 for e in envs if e.get("status") == "suspended")
-    medium_risk_count = sum(1 for e in envs if not e.get("compliance_scope"))
-    low_risk_count = 0
+    high_risk_count = sum(1 for r in all_risks if r.get("severity") == "high")
+    medium_risk_count = sum(1 for r in all_risks if r.get("severity") == "medium")
+    low_risk_count = sum(1 for r in all_risks if r.get("severity") == "low")
     
     stats = {
         "env_count": len(envs),

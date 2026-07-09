@@ -362,6 +362,43 @@
         </div>
 
         <div class="panel">
+          <div class="section-title">Security Risks</div>
+          {% set all_risks = [] %}
+          {% for env in environments %}
+            {% for risk in env.get('risks', []) %}
+              {% set risk_obj = {'env_name': env.name, 'env_id': env.env_id, 'id': risk.id, 'title': risk.title, 'severity': risk.severity, 'description': risk.description, 'affected_resources': risk.affected_resources, 'recommendation': risk.recommendation} %}
+              {% set _ = all_risks.append(risk_obj) %}
+            {% endfor %}
+          {% endfor %}
+          {% if all_risks %}
+          <div class="risks-list">
+            {% for risk in all_risks %}
+            <div class="risk-item-detailed {{ risk.severity }}">">
+              <div class="risk-header">
+                <span class="risk-severity-badge {{ risk.severity }}">{{ risk.severity|upper }}</span>
+                <span class="risk-title">{{ risk.title }}</span>
+                <span class="risk-env">({{ risk.env_name }})</span>
+              </div>
+              <div class="risk-description">{{ risk.description }}</div>
+              <div class="risk-details">
+                <div class="risk-detail-row">
+                  <span class="risk-label-small">Affected Resources:</span>
+                  <span class="risk-resources">{{ risk.affected_resources|join(', ') }}</span>
+                </div>
+                <div class="risk-detail-row">
+                  <span class="risk-label-small">Recommendation:</span>
+                  <span class="risk-recommendation">{{ risk.recommendation }}</span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">No security risks detected.</div>
+          {% endif %}
+        </div>
+
+        <div class="panel">
           <div class="section-title">Environments without Compliance Scope</div>
           {% set no_compliance = environments|selectattr('compliance_scope', 'equalto', [])|list %}
           {% if no_compliance %}
