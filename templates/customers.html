@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}All Customers · Customer Registry{% endblock %}
+{% block title %}All Vendors · Vendor Registry{% endblock %}
 {% block content %}
 
-<div class="section-title">All Customers ({{ rows|length }})</div>
+<div class="section-title">All Vendors ({{ rows|length }})</div>
 
 <form method="GET" class="mb-3" style="max-width: 380px;">
-  <input type="text" name="q" class="form-control" placeholder="search by name or customer id..." value="{{ query }}">
+  <input type="text" name="q" class="form-control" placeholder="search by name or vendor id..." value="{{ query }}">
 </form>
 
 {% if rows %}
@@ -13,7 +13,7 @@
   <table class="data-table">
     <thead>
       <tr>
-        <th>Customer</th>
+        <th>Vendor</th>
         <th>ID</th>
         <th>Environment</th>
         <th>Tier</th>
@@ -40,7 +40,7 @@
   </table>
 </div>
 {% else %}
-<div class="empty-state panel">No customers match that search.</div>
+<div class="empty-state panel">No vendors match that search.</div>
 {% endif %}
 
 {% endblock %}

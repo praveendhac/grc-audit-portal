@@ -1,20 +1,20 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Edit' if customer else 'New' }} Customer · {{ env.name }}{% endblock %}
+{% block title %}{{ 'Edit' if customer else 'New' }} Vendor · {{ env.name }}{% endblock %}
 {% block content %}
 
 <div class="breadcrumb-console">
   <a href="{{ url_for('index') }}">environments</a> /
   <a href="{{ url_for('view_environment', env_id=env.env_id) }}">{{ env.env_id }}</a> /
-  {{ 'edit ' + customer.customer_id if customer else 'new customer' }}
+  {{ 'edit ' + customer.customer_id if customer else 'new vendor' }}
 </div>
 
 <div class="panel form-panel">
-  <div class="section-title">{{ 'Edit Customer' if customer else 'New Customer' }} &middot; {{ env.name }}</div>
+  <div class="section-title">{{ 'Edit Vendor' if customer else 'New Vendor' }} &middot; {{ env.name }}</div>
   <form method="POST">
     {% if not customer %}
     <div class="mb-3">
-      <label class="form-label">Customer ID</label>
-      <input type="text" name="customer_id" class="form-control" placeholder="e.g. CUST-1003" required>
+      <label class="form-label">Vendor ID</label>
+      <input type="text" name="customer_id" class="form-control" placeholder="e.g. VEND-1003" required>
     </div>
     {% endif %}
     <div class="mb-3">
