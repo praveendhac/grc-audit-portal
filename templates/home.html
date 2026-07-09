@@ -275,14 +275,14 @@
             <div class="section-title">Vendors in {{ env.name }}</div>
           {% if env.customers %}
           <div class="vendor-table-container">
-            <table class="data-table">
+            <table class="data-table vendors-table" id="vendorTable-{{ env.env_id }}">
               <thead>
                 <tr>
-                  <th>Vendor ID</th>
-                  <th>Name</th>
-                  <th>Tier</th>
-                  <th>Status</th>
-                  <th>Business Unit</th>
+                  <th class="sortable" data-sort="vendor_id">Vendor ID <span class="sort-indicator">⬍</span></th>
+                  <th class="sortable" data-sort="name">Name <span class="sort-indicator">⬍</span></th>
+                  <th class="sortable" data-sort="tier">Tier <span class="sort-indicator">⬍</span></th>
+                  <th class="sortable" data-sort="status">Status <span class="sort-indicator">⬍</span></th>
+                  <th class="sortable" data-sort="business_unit">Business Unit <span class="sort-indicator">⬍</span></th>
                   <th>Contact</th>
                   <th>Tags</th>
                   <th>Actions</th>
@@ -291,11 +291,11 @@
               <tbody>
                 {% for cust in env.customers %}
                 <tr>
-                  <td><span class="cell-mono">{{ cust.customer_id }}</span></td>
-                  <td><strong>{{ cust.name }}</strong></td>
-                  <td><span class="badge-tier">{{ cust.tier }}</span></td>
-                  <td><span class="badge-status badge-{{ cust.status }}">{{ cust.status }}</span></td>
-                  <td>{{ cust.business_unit }}</td>
+                  <td class="vendor-id-cell"><span class="cell-mono">{{ cust.customer_id }}</span></td>
+                  <td class="vendor-name-cell"><strong>{{ cust.name }}</strong></td>
+                  <td class="vendor-tier-cell"><span class="badge-tier">{{ cust.tier }}</span></td>
+                  <td class="vendor-status-cell"><span class="badge-status badge-{{ cust.status }}">{{ cust.status }}</span></td>
+                  <td class="vendor-business-unit-cell">{{ cust.business_unit }}</td>
                   <td>
                     <div class="contact-info">
                       <div class="cell-mono">{{ cust.contact_name }}</div>
@@ -579,8 +579,86 @@ function sortRisksTable(sortKey, headerElement) {
   rows.forEach(row => tbody.appendChild(row));
 }
 
+// Vendor tables sorting functionality
+let vendorSortState = {};
+
+function initVendorTablesSorting() {
+  const vendorTables = document.querySelectorAll('table.vendors-table');
+  vendorTables.forEach(table => {
+    const tableId = table.id;
+    vendorSortState[tableId] = {};
+    
+    const headers = table.querySelectorAll('th.sortable');
+    headers.forEach(header => {
+      header.addEventListener('click', () => {
+        const sortKey = header.dataset.sort;
+        sortVendorTable(tableId, sortKey, header);
+      });
+    });
+  });
+}
+
+function sortVendorTable(tableId, sortKey, headerElement) {
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  
+  // Determine sort direction
+  const headers = table.querySelectorAll('th.sortable');
+  headers.forEach(h => {
+    h.classList.remove('sort-asc', 'sort-desc');
+  });
+  
+  const isCurrentlySortedAsc = vendorSortState[tableId][sortKey] === 'asc';
+  const newDirection = isCurrentlySortedAsc ? 'desc' : 'asc';
+  vendorSortState[tableId][sortKey] = newDirection;
+  
+  headerElement.classList.add(`sort-${newDirection}`);
+  
+  // Sort rows
+  rows.sort((a, b) => {
+    let aVal = '';
+    let bVal = '';
+    
+    if (sortKey === 'vendor_id') {
+      aVal = a.querySelector('.vendor-id-cell').textContent.trim();
+      bVal = b.querySelector('.vendor-id-cell').textContent.trim();
+    } else if (sortKey === 'name') {
+      aVal = a.querySelector('.vendor-name-cell').textContent.trim();
+      bVal = b.querySelector('.vendor-name-cell').textContent.trim();
+    } else if (sortKey === 'tier') {
+      const tierOrder = { 'enterprise': 1, 'standard': 2, 'trial': 3 };
+      aVal = tierOrder[a.querySelector('.vendor-tier-cell').textContent.trim().toLowerCase()] || 999;
+      bVal = tierOrder[b.querySelector('.vendor-tier-cell').textContent.trim().toLowerCase()] || 999;
+    } else if (sortKey === 'status') {
+      aVal = a.querySelector('.vendor-status-cell').textContent.trim();
+      bVal = b.querySelector('.vendor-status-cell').textContent.trim();
+    } else if (sortKey === 'business_unit') {
+      aVal = a.querySelector('.vendor-business-unit-cell').textContent.trim();
+      bVal = b.querySelector('.vendor-business-unit-cell').textContent.trim();
+    }
+    
+    if (typeof aVal === 'string') {
+      aVal = aVal.toLowerCase();
+      bVal = bVal.toLowerCase();
+    }
+    
+    if (newDirection === 'asc') {
+      return aVal > bVal ? 1 : aVal < bVal ? -1 : 0;
+    } else {
+      return aVal < bVal ? 1 : aVal > bVal ? -1 : 0;
+    }
+  });
+  
+  // Re-append sorted rows
+  rows.forEach(row => tbody.appendChild(row));
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', initRiskTableSorting);
+document.addEventListener('DOMContentLoaded', initVendorTablesSorting);
 </script>
 
 {% endblock %}

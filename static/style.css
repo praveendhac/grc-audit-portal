@@ -205,6 +205,27 @@ body {
   padding: 0.6rem 0.8rem;
   border-bottom: 1px solid var(--border);
 }
+.data-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.data-table th.sortable:hover {
+  background: var(--bg-panel-raised);
+}
+.sort-indicator {
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-size: 0.7rem;
+  opacity: 0.5;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.data-table th.sort-asc .sort-indicator {
+  opacity: 1;
+  transform: rotate(180deg);
+}
+.data-table th.sort-desc .sort-indicator {
+  opacity: 1;
+}
 .data-table td {
   padding: 0.7rem 0.8rem;
   border-bottom: 1px solid var(--border);
