@@ -1,0 +1,58 @@
+environments:
+  - env_id: prod-mum1
+    name: "Production - Mumbai"
+    region: ap-south-1
+    cluster: eks-prod-mum1
+    status: active
+    compliance_scope:
+      - PCI-DSS
+      - ISO27001
+    created_at: "2024-01-15"
+    customers:
+      - customer_id: CUST-1001
+        name: "Acme Fintech Pvt Ltd"
+        tier: enterprise
+        onboarded_date: "2024-03-01"
+        business_unit: payments
+        contact_name: "Ravi Kumar"
+        contact_email: ravi.kumar@acmefintech.com
+        status: active
+        tags: [pci-in-scope, high-priority]
+      - customer_id: CUST-1002
+        name: "Bright Retail Solutions"
+        tier: standard
+        onboarded_date: "2024-06-12"
+        business_unit: lending
+        contact_name: "Sita Rao"
+        contact_email: sita.rao@brightretail.in
+        status: active
+        tags: []
+
+  - env_id: prod-blr1
+    name: "Production - Bangalore"
+    region: ap-south-2
+    cluster: eks-prod-blr1
+    status: active
+    compliance_scope:
+      - PCI-DSS
+      - SOC2
+    created_at: "2024-05-20"
+    customers:
+      - customer_id: CUST-2001
+        name: "Nova Insurance Tech"
+        tier: enterprise
+        onboarded_date: "2025-01-10"
+        business_unit: insurance
+        contact_name: "Anil Mehta"
+        contact_email: anil.mehta@novains.com
+        status: active
+        tags: [gdpr-relevant]
+
+  - env_id: staging-mum1
+    name: "Staging - Mumbai"
+    region: ap-south-1
+    cluster: eks-stg-mum1
+    status: active
+    compliance_scope: []
+    created_at: "2024-02-01"
+    customers: []

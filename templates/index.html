@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Environments · Customer Registry{% endblock %}
+{% block content %}
+
+<div class="stat-strip">
+  <div class="stat-cell">
+    <div class="stat-label">Environments</div>
+    <div class="stat-value">{{ stats.env_count }}</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Active Environments</div>
+    <div class="stat-value">{{ stats.active_envs }}</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Total Customers</div>
+    <div class="stat-value">{{ stats.customer_count }}</div>
+  </div>
+</div>
+
+<div class="section-title">Environments</div>
+
+{% if environments %}
+<div class="env-grid">
+  {% for env in environments %}
+  <a href="{{ url_for('view_environment', env_id=env.env_id) }}" class="env-card">
+    <div class="env-card-top">
+      <div>
+        <div class="env-name">{{ env.name }}</div>
+        <div class="env-id">{{ env.env_id }}</div>
+      </div>
+      <span class="badge-status badge-{{ env.status }}">{{ env.status }}</span>
+    </div>
+    <div class="env-meta">{{ env.region }} &middot; {{ env.cluster }}</div>
+    {% if env.compliance_scope %}
+    <div class="mt-2">
+      {% for scope in env.compliance_scope %}
+        <span class="tag-chip">{{ scope }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="env-footer">
+      <span class="customer-count">{{ env.customers|length }} customer{{ 's' if env.customers|length != 1 else '' }}</span>
+      <span class="cell-mono">since {{ env.created_at }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state panel">
+  No environments yet. <a href="{{ url_for('new_environment') }}" style="color: var(--accent)">Create the first one.</a>
+</div>
+{% endif %}
+
+{% endblock %}

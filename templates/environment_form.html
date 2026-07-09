@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if env else 'New' }} Environment · Customer Registry{% endblock %}
+{% block content %}
+
+<div class="breadcrumb-console">
+  <a href="{{ url_for('index') }}">environments</a> / {{ 'edit ' + env.env_id if env else 'new' }}
+</div>
+
+<div class="panel form-panel">
+  <div class="section-title">{{ 'Edit Environment' if env else 'New Environment' }}</div>
+  <form method="POST">
+    {% if not env %}
+    <div class="mb-3">
+      <label class="form-label">Environment ID</label>
+      <input type="text" name="env_id" class="form-control" placeholder="e.g. prod-mum1 (leave blank to auto-generate)">
+    </div>
+    {% endif %}
+    <div class="mb-3">
+      <label class="form-label">Name</label>
+      <input type="text" name="name" class="form-control" required value="{{ env.name if env else '' }}">
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Region</label>
+        <input type="text" name="region" class="form-control" placeholder="ap-south-1" required value="{{ env.region if env else '' }}">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Cluster</label>
+        <input type="text" name="cluster" class="form-control" placeholder="eks-prod-mum1" required value="{{ env.cluster if env else '' }}">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Status</label>
+      <select name="status" class="form-select">
+        {% for s in status_choices %}
+        <option value="{{ s }}" {{ 'selected' if env and env.status == s else '' }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-4">
+      <label class="form-label">Compliance Scope (comma separated)</label>
+      <input type="text" name="compliance_scope" class="form-control" placeholder="PCI-DSS, ISO27001"
+             value="{{ env.compliance_scope|join(', ') if env else '' }}">
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn-primary-console">{{ 'Save changes' if env else 'Create environment' }}</button>
+      <a href="{{ url_for('view_environment', env_id=env.env_id) if env else url_for('index') }}" class="btn-ghost btn">cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

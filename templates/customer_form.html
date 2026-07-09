@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if customer else 'New' }} Customer · {{ env.name }}{% endblock %}
+{% block content %}
+
+<div class="breadcrumb-console">
+  <a href="{{ url_for('index') }}">environments</a> /
+  <a href="{{ url_for('view_environment', env_id=env.env_id) }}">{{ env.env_id }}</a> /
+  {{ 'edit ' + customer.customer_id if customer else 'new customer' }}
+</div>
+
+<div class="panel form-panel">
+  <div class="section-title">{{ 'Edit Customer' if customer else 'New Customer' }} &middot; {{ env.name }}</div>
+  <form method="POST">
+    {% if not customer %}
+    <div class="mb-3">
+      <label class="form-label">Customer ID</label>
+      <input type="text" name="customer_id" class="form-control" placeholder="e.g. CUST-1003" required>
+    </div>
+    {% endif %}
+    <div class="mb-3">
+      <label class="form-label">Name</label>
+      <input type="text" name="name" class="form-control" required value="{{ customer.name if customer else '' }}">
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Tier</label>
+        <select name="tier" class="form-select">
+          {% for t in tier_choices %}
+          <option value="{{ t }}" {{ 'selected' if customer and customer.tier == t else '' }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          {% for s in status_choices %}
+          <option value="{{ s }}" {{ 'selected' if customer and customer.status == s else '' }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Business Unit</label>
+      <input type="text" name="business_unit" class="form-control" placeholder="payments, lending, insurance..." required
+             value="{{ customer.business_unit if customer else '' }}">
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Contact Name</label>
+        <input type="text" name="contact_name" class="form-control" value="{{ customer.contact_name if customer else '' }}">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Contact Email</label>
+        <input type="email" name="contact_email" class="form-control" value="{{ customer.contact_email if customer else '' }}">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Onboarded Date</label>
+      <input type="date" name="onboarded_date" class="form-control" value="{{ customer.onboarded_date if customer else '' }}">
+    </div>
+    <div class="mb-4">
+      <label class="form-label">Tags (comma separated)</label>
+      <input type="text" name="tags" class="form-control" placeholder="pci-in-scope, high-priority"
+             value="{{ customer.tags|join(', ') if customer else '' }}">
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn-primary-console">{{ 'Save changes' if customer else 'Add customer' }}</button>
+      <a href="{{ url_for('view_environment', env_id=env.env_id) }}" class="btn-ghost btn">cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Customer Registry{% endblock %}
+{% block content %}
+
+<div class="dashboard-layout">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>Navigation</h3>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item nav-main active" data-view="overview" onclick="switchView('overview', event)">
+        <span class="icon">📊</span>
+        <span>MAIN</span>
+      </button>
+
+      <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'environments-list')">
+        <span class="icon">🌐</span>
+        <span>ENVIRONMENTS</span>
+        <span class="toggle-arrow">▼</span>
+      </button>
+      <div id="environments-list" class="nav-subsection active">
+        <button class="nav-item nav-subitem" data-view="environments" onclick="switchView('environments', event)">
+          <span class="icon">📋</span>
+          <span>All Environments</span>
+        </button>
+        {% for env in environments %}
+        <button class="nav-item nav-subitem" data-view="env-{{ env.env_id }}" onclick="switchView('env-{{ env.env_id }}', event)" title="{{ env.name }}">
+          <span class="icon">•</span>
+          <span class="nav-label">{{ env.name }}</span>
+          {% if env.status == 'active' %}
+          <span class="status-dot active"></span>
+          {% endif %}
+        </button>
+        {% endfor %}
+      </div>
+
+      <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'risks-list')">
+        <span class="icon">⚠️</span>
+        <span>RISKS</span>
+        <span class="toggle-arrow">▼</span>
+      </button>
+      <div id="risks-list" class="nav-subsection">
+        <button class="nav-item nav-subitem" data-view="risks" onclick="switchView('risks', event)">
+          <span class="icon">📊</span>
+          <span>Risk Overview</span>
+        </button>
+      </div>
+
+      <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'compliance-list')">
+        <span class="icon">✓</span>
+        <span>COMPLIANCE SCOPE</span>
+        <span class="toggle-arrow">▼</span>
+      </button>
+      <div id="compliance-list" class="nav-subsection">
+        <button class="nav-item nav-subitem" data-view="compliance" onclick="switchView('compliance', event)">
+          <span class="icon">📋</span>
+          <span>Compliance Frameworks</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="content-area">
+    <div class="content-container">
+      <!-- Overview -->
+      <div id="view-overview" class="view-panel active">
+        <div class="view-header">
+          <h1>Overall Summary</h1>
+          <p class="view-subtitle">Summary of all environments and customers</p>
+        </div>
+        
+        <div class="stat-strip">
+          <div class="stat-cell">
+            <div class="stat-label">Environments</div>
+            <div class="stat-value">{{ environments|length }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Active</div>
+            <div class="stat-value">{{ active_count }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value">{{ total_customers }}</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="section-title">Environments by Status</div>
+            <div class="status-list">
+              {% set status_groups = {} %}
+              {% for env in environments %}
+                {% if env.status not in status_groups %}
+                  {% set _ = status_groups.update({env.status: []}) %}
+                {% endif %}
+                {% set _ = status_groups[env.status].append(env) %}
+              {% endfor %}
+              {% for status, envs in status_groups.items() %}
+              <div class="status-item">
+                <span class="badge-status badge-{{ status }}">{{ status }}</span>
+                <span class="count">{{ envs|length }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">Customer Tiers</div>
+            <div class="tier-list">
+              {% set tier_groups = {} %}
+              {% for env in environments %}
+                {% for cust in env.customers %}
+                  {% if cust.tier not in tier_groups %}
+                    {% set _ = tier_groups.update({cust.tier: 0}) %}
+                  {% endif %}
+                  {% set _ = tier_groups.update({cust.tier: tier_groups[cust.tier] + 1}) %}
+                {% endfor %}
+              {% endfor %}
+              {% for tier, count in tier_groups.items() %}
+              <div class="tier-item">
+                <span class="tier-badge">{{ tier|upper }}</span>
+                <span class="count">{{ count }} customer{{ 's' if count != 1 else '' }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-title">Environment Grid</div>
+          <div class="env-grid-compact">
+            {% for env in environments %}
+            <div class="env-card-mini">
+              <div class="env-card-header">
+                <span class="env-name-mini">{{ env.name }}</span>
+                <span class="badge-status badge-{{ env.status }}">{{ env.status }}</span>
+              </div>
+              <div class="env-meta-mini">{{ env.region }} • {{ env.cluster }}</div>
+              <div class="env-footer-mini">
+                <span>{{ env.customers|length }} customer{{ 's' if env.customers|length != 1 else '' }}</span>
+                <button class="btn-view-env" onclick="switchView('env-{{ env.env_id }}', event)">View</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Environments View -->
+      <div id="view-environments" class="view-panel">
+        <div class="view-header">
+          <h1>Environments</h1>
+          <p class="view-subtitle">Summary of environments and customers</p>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-cell">
+            <div class="stat-label">Total Environments</div>
+            <div class="stat-value">{{ environments|length }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Active</div>
+            <div class="stat-value">{{ active_count }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value">{{ total_customers }}</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-title">All Environments</div>
+          <div class="env-grid-compact">
+            {% for env in environments %}
+            <div class="env-card-mini">
+              <div class="env-card-header">
+                <span class="env-name-mini">{{ env.name }}</span>
+                <span class="badge-status badge-{{ env.status }}">{{ env.status }}</span>
+              </div>
+              <div class="env-meta-mini">{{ env.region }} • {{ env.cluster }}</div>
+              <div class="env-footer-mini">
+                <span>{{ env.customers|length }} customer{{ 's' if env.customers|length != 1 else '' }}</span>
+                <button class="btn-view-env" onclick="switchView('env-{{ env.env_id }}', event)">View</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Individual Environment Views -->
+      {% for env in environments %}
+      <div id="view-env-{{ env.env_id }}" class="view-panel">
+        <div class="view-header">
+          <h1>{{ env.name }}</h1>
+          <p class="view-subtitle">{{ env.env_id }}</p>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-cell">
+            <div class="stat-label">Status</div>
+            <div class="stat-value stat-badge">
+              <span class="badge-status badge-{{ env.status }}">{{ env.status }}</span>
+            </div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Region</div>
+            <div class="stat-value">{{ env.region }}</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Customers</div>
+            <div class="stat-value">{{ env.customers|length }}</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="section-title">Environment Details</div>
+            <div class="detail-grid">
+              <div class="detail-row">
+                <span class="label">Environment ID</span>
+                <span class="value">{{ env.env_id }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Cluster</span>
+                <span class="value">{{ env.cluster }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Region</span>
+                <span class="value">{{ env.region }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Created</span>
+                <span class="value">{{ env.created_at }}</span>
+              </div>
+              {% if env.compliance_scope %}
+              <div class="detail-row">
+                <span class="label">Compliance</span>
+                <span class="value tags">
+                  {% for scope in env.compliance_scope %}
+                  <span class="tag-chip">{{ scope }}</span>
+                  {% endfor %}
+                </span>
+              </div>
+              {% endif %}
+            </div>
+            <div class="action-buttons">
+              <a href="{{ url_for('edit_environment', env_id=env.env_id) }}" class="btn-action">Edit</a>
+              <a href="{{ url_for('new_customer', env_id=env.env_id) }}" class="btn-action btn-success">Add Customer</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">Quick Stats</div>
+            <div class="quick-stats">
+              <div class="stat-box">
+                <span class="stat-label-small">Total Customers</span>
+                <span class="stat-number">{{ env.customers|length }}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label-small">Active Customers</span>
+                <span class="stat-number">{{ env.customers|selectattr('status', 'equalto', 'active')|list|length }}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label-small">Enterprise</span>
+                <span class="stat-number">{{ env.customers|selectattr('tier', 'equalto', 'enterprise')|list|length }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-title">Customers in {{ env.name }}</div>
+          {% if env.customers %}
+          <div class="customer-table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer ID</th>
+                  <th>Name</th>
+                  <th>Tier</th>
+                  <th>Status</th>
+                  <th>Business Unit</th>
+                  <th>Contact</th>
+                  <th>Tags</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cust in env.customers %}
+                <tr>
+                  <td><span class="cell-mono">{{ cust.customer_id }}</span></td>
+                  <td><strong>{{ cust.name }}</strong></td>
+                  <td><span class="badge-tier">{{ cust.tier }}</span></td>
+                  <td><span class="badge-status badge-{{ cust.status }}">{{ cust.status }}</span></td>
+                  <td>{{ cust.business_unit }}</td>
+                  <td>
+                    <div class="contact-info">
+                      <div class="cell-mono">{{ cust.contact_name }}</div>
+                      <div class="text-dim">{{ cust.contact_email }}</div>
+                    </div>
+                  </td>
+                  <td>
+                    {% if cust.tags %}
+                    <div class="tags-inline">
+                      {% for tag in cust.tags %}
+                      <span class="tag-chip-small">{{ tag }}</span>
+                      {% endfor %}
+                    </div>
+                    {% else %}
+                    <span class="text-dim">-</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="action-links">
+                      <a href="{{ url_for('edit_customer', env_id=env.env_id, customer_id=cust.customer_id) }}" class="link-edit">edit</a>
+                      <form method="POST" action="{{ url_for('delete_customer', env_id=env.env_id, customer_id=cust.customer_id) }}" style="display:inline;">
+                        <button type="submit" class="link-delete" onclick="return confirm('Delete this customer?')">delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <span class="text-dim">No customers in this environment</span>
+            <a href="{{ url_for('new_customer', env_id=env.env_id) }}" class="btn-action">Add First Customer</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Risk Overview -->
+      <div id="view-risks" class="view-panel">
+        <div class="view-header">
+          <h1>Risk Overview</h1>
+          <p class="view-subtitle">Security and compliance risks across environments</p>
+        </div>
+
+        <div class="panel">
+          <div class="section-title">Risk Summary</div>
+          <div class="risk-grid">
+            <div class="risk-card high">
+              <span class="risk-label">High Risk</span>
+              <span class="risk-count">{{ high_risk_count }}</span>
+            </div>
+            <div class="risk-card medium">
+              <span class="risk-label">Medium Risk</span>
+              <span class="risk-count">{{ medium_risk_count }}</span>
+            </div>
+            <div class="risk-card low">
+              <span class="risk-label">Low Risk</span>
+              <span class="risk-count">{{ low_risk_count }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-title">Environments without Compliance Scope</div>
+          {% set no_compliance = environments|selectattr('compliance_scope', 'equalto', [])|list %}
+          {% if no_compliance %}
+          <div class="risk-list">
+            {% for env in no_compliance %}
+            <div class="risk-item">
+              <span class="risk-icon">⚠️</span>
+              <span class="risk-text">{{ env.name }} (<span class="cell-mono">{{ env.env_id }}</span>)</span>
+              <span class="risk-action"><a href="{{ url_for('edit_environment', env_id=env.env_id) }}">Add Compliance Scope</a></span>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">All environments have compliance scope defined.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Compliance Overview -->
+      <div id="view-compliance" class="view-panel">
+        <div class="view-header">
+          <h1>Compliance Scope</h1>
+          <p class="view-subtitle">Summary of compliance frameworks across environments</p>
+        </div>
+
+        <div class="panel">
+          <div class="section-title">Compliance Frameworks</div>
+          {% set compliance_map = {} %}
+          {% for env in environments %}
+            {% for scope in env.compliance_scope %}
+              {% if scope not in compliance_map %}
+                {% set _ = compliance_map.update({scope: []}) %}
+              {% endif %}
+              {% set _ = compliance_map[scope].append(env) %}
+            {% endfor %}
+          {% endfor %}
+          
+          {% if compliance_map %}
+          <div class="compliance-grid">
+            {% for framework, envs in compliance_map.items() %}
+            <div class="compliance-card">
+              <div class="framework-name">{{ framework }}</div>
+              <div class="framework-count">{{ envs|length }} environment{{ 's' if envs|length != 1 else '' }}</div>
+              <div class="framework-envs">
+                {% for env in envs %}
+                <span class="framework-tag">{{ env.name }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">No compliance frameworks defined.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function switchView(viewName, event) {
+  if (event) {
+    event.preventDefault();
+  }
+  
+  // Hide all views
+  document.querySelectorAll('.view-panel').forEach(panel => {
+    panel.classList.remove('active');
+  });
+  
+  // Show selected view
+  const targetView = document.getElementById('view-' + viewName);
+  if (targetView) {
+    targetView.classList.add('active');
+  }
+  
+  // Update active nav item
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  
+  const activeNav = document.querySelector('[data-view="' + viewName + '"]');
+  if (activeNav) {
+    activeNav.classList.add('active');
+  }
+}
+
+function toggleSection(event, sectionId) {
+  event.preventDefault();
+  const section = document.getElementById(sectionId);
+  const button = event.currentTarget;
+  
+  section.classList.toggle('active');
+  button.classList.toggle('active');
+}
+</script>
+
+{% endblock %}

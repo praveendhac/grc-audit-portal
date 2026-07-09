@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}All Customers · Customer Registry{% endblock %}
+{% block content %}
+
+<div class="section-title">All Customers ({{ rows|length }})</div>
+
+<form method="GET" class="mb-3" style="max-width: 380px;">
+  <input type="text" name="q" class="form-control" placeholder="search by name or customer id..." value="{{ query }}">
+</form>
+
+{% if rows %}
+<div class="panel p-0" style="overflow-x: auto;">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>ID</th>
+        <th>Environment</th>
+        <th>Tier</th>
+        <th>Business Unit</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in rows %}
+      <tr>
+        <td class="cell-name">{{ c.name }}</td>
+        <td class="cell-mono">{{ c.customer_id }}</td>
+        <td class="cell-mono">{{ c.env_name }}</td>
+        <td><span class="badge-tier">{{ c.tier }}</span></td>
+        <td>{{ c.business_unit }}</td>
+        <td><span class="badge-status badge-{{ c.status }}">{{ c.status }}</span></td>
+        <td class="row-actions">
+          <a href="{{ url_for('edit_customer', env_id=c.env_id, customer_id=c.customer_id) }}">edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state panel">No customers match that search.</div>
+{% endif %}
+
+{% endblock %}

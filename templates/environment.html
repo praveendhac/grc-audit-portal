@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ env.name }} · Customer Registry{% endblock %}
+{% block content %}
+
+<div class="breadcrumb-console">
+  <a href="{{ url_for('index') }}">environments</a> / {{ env.env_id }}
+</div>
+
+<div class="panel mb-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h4 class="mb-0">{{ env.name }}</h4>
+        <span class="badge-status badge-{{ env.status }}">{{ env.status }}</span>
+      </div>
+      <div class="cell-mono">{{ env.env_id }} &middot; {{ env.region }} &middot; {{ env.cluster }}</div>
+      {% if env.compliance_scope %}
+      <div class="mt-2">
+        {% for scope in env.compliance_scope %}
+          <span class="tag-chip">{{ scope }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('edit_environment', env_id=env.env_id) }}" class="btn btn-ghost btn-sm">edit</a>
+      <form method="POST" action="{{ url_for('delete_environment', env_id=env.env_id) }}"
+            onsubmit="return confirm('Delete environment {{ env.name }} and all its customers?');">
+        <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--danger); border-color: rgba(224,103,79,0.3);">delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="section-title mb-0">Customers ({{ env.customers|length }})</div>
+  <a href="{{ url_for('new_customer', env_id=env.env_id) }}" class="btn-add btn">+ add customer</a>
+</div>
+
+{% if env.customers %}
+<div class="panel p-0" style="overflow-x: auto;">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>ID</th>
+        <th>Tier</th>
+        <th>Business Unit</th>
+        <th>Contact</th>
+        <th>Status</th>
+        <th>Tags</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in env.customers %}
+      <tr>
+        <td class="cell-name">{{ c.name }}</td>
+        <td class="cell-mono">{{ c.customer_id }}</td>
+        <td><span class="badge-tier">{{ c.tier }}</span></td>
+        <td>{{ c.business_unit }}</td>
+        <td class="cell-mono">{{ c.contact_email }}</td>
+        <td><span class="badge-status badge-{{ c.status }}">{{ c.status }}</span></td>
+        <td>
+          {% for tag in c.tags %}<span class="tag-chip">{{ tag }}</span>{% endfor %}
+        </td>
+        <td class="row-actions text-nowrap">
+          <a href="{{ url_for('edit_customer', env_id=env.env_id, customer_id=c.customer_id) }}">edit</a>
+          <form method="POST" action="{{ url_for('delete_customer', env_id=env.env_id, customer_id=c.customer_id) }}"
+                style="display:inline" onsubmit="return confirm('Remove {{ c.name }}?');">
+            <button type="submit">delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state panel">
+  No customers in this environment yet. <a href="{{ url_for('new_customer', env_id=env.env_id) }}" style="color: var(--accent)">Add one.</a>
+</div>
+{% endif %}
+
+{% endblock %}
