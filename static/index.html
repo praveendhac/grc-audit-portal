@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard · GRC Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #10141a;
+            --bg-panel: #161c24;
+            --bg-panel-raised: #1c232d;
+            --border: #262f3b;
+            --text: #e6e9ee;
+            --text-dim: #8b95a3;
+            --accent: #e8a33d;
+            --accent-dim: #b9812e;
+            --ok: #4ec98f;
+            --warn: #e0b83f;
+            --danger: #e0674f;
+            --mono: 'JetBrains Mono', ui-monospace, monospace;
+            --sans: 'Inter', system-ui, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            font-family: var(--mono);
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--text);
+        }
+
+        .brand-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .topbar-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .topbar-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .topbar-links a:hover {
+            color: var(--text);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-layout {
+            display: flex;
+            height: calc(100vh - 60px);
+            gap: 0;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-panel-raised);
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 0.5rem 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.65rem 1rem;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: var(--sans);
+            text-decoration: none;
+            position: relative;
+            transition: all 0.15s;
+            text-transform: uppercase;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-panel-raised);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: rgba(232, 163, 61, 0.1);
+            color: var(--accent);
+            border-left: 2px solid var(--accent);
+            padding-left: calc(1rem - 2px);
+        }
+
+        .nav-main {
+            font-weight: 600;
+        }
+
+        .nav-section-toggle {
+            font-weight: 600;
+            position: relative;
+        }
+
+        .toggle-arrow {
+            margin-left: auto;
+            font-size: 0.7rem;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+
+        .nav-section-toggle.active .toggle-arrow {
+            transform: rotate(-180deg);
+        }
+
+        .nav-subsection {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .nav-subsection.active {
+            max-height: 500px;
+        }
+
+        .nav-subitem {
+            padding-left: 2rem;
+            font-size: 0.75rem;
+            text-transform: none;
+            font-weight: 400;
+            letter-spacing: 0;
+            color: var(--text-dim);
+        }
+
+        .nav-subitem:hover {
+            background: var(--bg-panel-raised);
+            color: var(--text);
+        }
+
+        .nav-subitem.active {
+            background: rgba(232, 163, 61, 0.1);
+            color: var(--accent);
+            border-left: 2px solid var(--accent);
+            padding-left: calc(2rem - 2px);
+        }
+
+        .nav-item .icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .nav-label {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-dot.active {
+            background: var(--ok);
+            box-shadow: 0 0 4px var(--ok);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--bg);
+            padding: 2rem;
+        }
+
+        .view-panel {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .view-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .view-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+        }
+
+        .view-subtitle {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Stat Strip */
+        .stat-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-cell {
+            background: var(--bg-panel);
+            padding: 1rem 1.25rem;
+        }
+
+        .stat-label {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .stat-value {
+            font-family: var(--mono);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 0.4rem;
+        }
+
+        .stat-value.stat-danger { color: var(--danger); }
+        .stat-value.stat-warning { color: var(--warn); }
+        .stat-value.stat-ok { color: var(--ok); }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.9rem;
+        }
+
+        /* Environment Grid */
+        .env-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .env-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.1rem 1.25rem;
+            text-decoration: none;
+            color: var(--text);
+            display: block;
+            transition: border-color 0.15s;
+            cursor: pointer;
+        }
+
+        .env-card:hover {
+            border-color: var(--accent-dim);
+            color: var(--text);
+        }
+
+        .env-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .env-name {
+            font-weight: 600;
+            font-size: 1.02rem;
+        }
+
+        .env-id {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .env-meta {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 0.6rem;
+        }
+
+        .env-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.9rem;
+            padding-top: 0.7rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .customer-count {
+            font-family: var(--mono);
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        /* Badge Status */
+        .badge-status {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            text-transform: lowercase;
+            letter-spacing: 0.02em;
+            border: 1px solid transparent;
+        }
+
+        .badge-active { color: var(--ok); background: rgba(78,201,143,0.1); border-color: rgba(78,201,143,0.3); }
+        .badge-suspended { color: var(--warn); background: rgba(224,184,63,0.1); border-color: rgba(224,184,63,0.3); }
+        .badge-offboarded { color: var(--text-dim); background: rgba(139,149,163,0.1); border-color: rgba(139,149,163,0.3); }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .data-table th {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 0.7rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background: var(--bg-panel-raised);
+        }
+
+        .cell-mono {
+            font-family: var(--mono);
+            font-size: 0.83rem;
+            color: var(--text-dim);
+        }
+
+        .cell-name {
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-dim);
+            font-family: var(--mono);
+            font-size: 0.9rem;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-dim);
+            font-family: var(--mono);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Organization Chart Styles */
+        .orgchart-container {
+            padding: 2rem;
+            overflow-x: auto;
+            background: var(--bg);
+        }
+
+        .org-tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3rem;
+            min-width: min-content;
+            width: 100%;
+        }
+
+        .org-level {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+        }
+
+        .org-level:first-child::before {
+            display: none;
+        }
+
+        .org-level::before {
+            content: '';
+            position: absolute;
+            top: -3rem;
+            left: 50%;
+            width: 4px;
+            height: 3rem;
+            background: var(--accent);
+            transform: translateX(-50%);
+        }
+
+        .org-node {
+            position: relative;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.25rem;
+            min-width: 200px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .org-node:hover {
+            background: var(--bg-panel-raised);
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(232, 163, 61, 0.15);
+        }
+
+        .org-node-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .org-node-role {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+
+        .org-node-email {
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-family: var(--mono);
+            word-break: break-all;
+        }
+
+        .org-node-children {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+            position: relative;
+        }
+
+        .org-node-children::before {
+            content: '';
+            position: absolute;
+            top: -1rem;
+            left: 22%;
+            right: 22%;
+            height: 1rem;
+            background: linear-gradient(to bottom, var(--accent) 4px, transparent 4px);
+            background-size: 100% 1rem;
+        }
+
+        .org-child-wrapper {
+            position: relative;
+        }
+
+        .org-child-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -1rem;
+            left: 50%;
+            width: 4px;
+            height: 1rem;
+            background: var(--accent);
+            transform: translateX(-50%);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-panel);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-dim);
+        }
+    </style>
+</head>
+<body>
+    <!-- Topbar -->
+    <nav class="topbar">
+        <a href="#" class="brand">
+            <span class="brand-dot"></span>
+            <span>GRC Portal</span>
+        </a>
+        <div class="topbar-links">
+            <a href="#" onclick="switchView('overview', event)">dashboard</a>
+            <a href="#" onclick="switchView('environments', event)">environments</a>
+            <a href="#" onclick="switchView('risks', event)">risks</a>
+        </div>
+    </nav>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Navigation</h3>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item nav-main active" data-view="overview" onclick="switchView('overview', event)">
+                    <span class="icon">📊</span>
+                    <span>OVERALL SUMMARY</span>
+                </button>
+
+                <button class="nav-item nav-section-toggle active" onclick="toggleSection(event, 'environments-list')">
+                    <span class="icon">🌐</span>
+                    <span>ENVIRONMENTS</span>
+                    <span class="toggle-arrow">▼</span>
+                </button>
+                <div id="environments-list" class="nav-subsection active" style="max-height: 500px;" data-env-list>
+                    <button class="nav-item nav-subitem active" data-view="environments" onclick="switchView('environments', event)">
+                        <span class="icon">📋</span>
+                        <span>All Environments</span>
+                    </button>
+                </div>
+
+                <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'risks-list')">
+                    <span class="icon">⚠️</span>
+                    <span>RISKS</span>
+                    <span class="toggle-arrow">▼</span>
+                </button>
+                <div id="risks-list" class="nav-subsection">
+                    <button class="nav-item nav-subitem" data-view="risks" onclick="switchView('risks', event)">
+                        <span class="icon">📊</span>
+                        <span>Risk Overview</span>
+                    </button>
+                </div>
+
+                <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'customers-list')">
+                    <span class="icon">👥</span>
+                    <span>CUSTOMERS</span>
+                    <span class="toggle-arrow">▼</span>
+                </button>
+                <div id="customers-list" class="nav-subsection">
+                    <button class="nav-item nav-subitem" data-view="customers" onclick="switchView('customers', event)">
+                        <span class="icon">🏢</span>
+                        <span>All Customers</span>
+                    </button>
+                </div>
+
+                <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'security-list')">
+                    <span class="icon">🔐</span>
+                    <span>SECURITY TEAM</span>
+                    <span class="toggle-arrow">▼</span>
+                </button>
+                <div id="security-list" class="nav-subsection">
+                    <button class="nav-item nav-subitem" data-view="security" onclick="switchView('security', event)">
+                        <span class="icon">👨‍💼</span>
+                        <span>Team Members</span>
+                    </button>
+                    <button class="nav-item nav-subitem" data-view="orgchart" onclick="switchView('orgchart', event)">
+                        <span class="icon">📈</span>
+                        <span>Org Chart</span>
+                    </button>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content-area">
+            <!-- Overview Panel -->
+            <div id="view-overview" class="view-panel active">
+                <div class="view-header">
+                    <h1>Overall Summary</h1>
+                    <p class="view-subtitle">Combined metrics across all environments, vendors, and risks</p>
+                </div>
+
+                <div class="stat-strip" id="summary-stats">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+
+                <div class="panel">
+                    <div class="section-title">Environments</div>
+                    <div id="overview-envs" class="env-grid">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environments Panel -->
+            <div id="view-environments" class="view-panel">
+                <div class="view-header">
+                    <h1>Environments</h1>
+                    <p class="view-subtitle">All configured environments and their status</p>
+                </div>
+
+                <div id="environments-content">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+
+            <!-- Risks Panel -->
+            <div id="view-risks" class="view-panel">
+                <div class="view-header">
+                    <h1>Risks</h1>
+                    <p class="view-subtitle">Security risks across all environments</p>
+                </div>
+
+                <div id="risks-content">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+
+            <!-- Customers Panel -->
+            <div id="view-customers" class="view-panel">
+                <div class="view-header">
+                    <h1>Customers</h1>
+                    <p class="view-subtitle">All registered vendors and customers</p>
+                </div>
+
+                <div id="customers-content">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+
+            <!-- Security Team Panel -->
+            <div id="view-security" class="view-panel">
+                <div class="view-header">
+                    <h1>Security Team</h1>
+                    <p class="view-subtitle">Security team members and their responsibilities</p>
+                </div>
+
+                <div id="security-content">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+
+            <!-- Org Chart Panel -->
+            <div id="view-orgchart" class="view-panel">
+                <div class="view-header">
+                    <h1>Organization Chart</h1>
+                    <p class="view-subtitle">Security team reporting structure and hierarchy</p>
+                </div>
+
+                <div id="orgchart-content" class="orgchart-container">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const API_BASE_URL = window.location.origin;
+        let currentView = 'overview';
+
+        // Toggle sidebar sections
+        function toggleSection(e, sectionId) {
+            e.preventDefault();
+            const section = document.getElementById(sectionId);
+            const button = e.currentTarget;
+            section.classList.toggle('active');
+            button.classList.toggle('active');
+        }
+
+        // Switch views
+        function switchView(view, e) {
+            if (e) e.preventDefault();
+            
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('[data-view]').forEach(el => el.classList.remove('active'));
+            
+            currentView = view;
+            document.getElementById(`view-${view}`).classList.add('active');
+            document.querySelectorAll(`[data-view="${view}"]`).forEach(el => el.classList.add('active'));
+
+            if (view === 'overview') loadOverview();
+            else if (view === 'environments') loadEnvironmentsList();
+            else if (view === 'risks') loadRisksList();
+            else if (view === 'customers') loadCustomersList();
+            else if (view === 'security') loadSecurityTeam();
+            else if (view === 'orgchart') loadOrgChart();
+        }
+
+        // Load overview dashboard
+        async function loadOverview() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/dashboard/summary`);
+                const data = await response.json();
+
+                let statsHtml = `
+                    <div class="stat-cell">
+                        <div class="stat-label">Environments</div>
+                        <div class="stat-value">${data.total_environments || 0}</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-label">Total Risks</div>
+                        <div class="stat-value stat-danger">${data.total_risks || 0}</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-label">High Severity</div>
+                        <div class="stat-value stat-danger">${data.high_risks || 0}</div>
+                    </div>
+                    <div class="stat-cell">
+                        <div class="stat-label">Customers</div>
+                        <div class="stat-value">${data.total_customers || 0}</div>
+                    </div>
+                `;
+                document.getElementById('summary-stats').innerHTML = statsHtml;
+            } catch (error) {
+                console.error('Error loading summary:', error);
+                document.getElementById('summary-stats').innerHTML = '<div class="empty-state">Failed to load summary</div>';
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/environments`);
+                const environments = await response.json();
+
+                if (environments.length === 0) {
+                    document.getElementById('overview-envs').innerHTML = '<div class="empty-state">No environments found</div>';
+                    return;
+                }
+
+                let html = '';
+                environments.forEach(env => {
+                    html += `
+                        <div class="env-card" onclick="switchView('env-${env.env_id}', event)">
+                            <div class="env-card-top">
+                                <div>
+                                    <div class="env-name">${env.name}</div>
+                                    <div class="env-id">${env.env_id}</div>
+                                </div>
+                                <span class="badge-status badge-${env.status}">${env.status}</span>
+                            </div>
+                            <div class="env-meta">
+                                Region: ${env.region || '—'} · Cluster: ${env.cluster || '—'}
+                            </div>
+                            <div class="env-meta">
+                                Scope: ${(env.compliance_scope || []).join(', ') || '—'}
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('overview-envs').innerHTML = html;
+
+                // Also populate sidebar with individual environments
+                populateEnvironmentsSidebar(environments);
+            } catch (error) {
+                console.error('Error loading environments:', error);
+                document.getElementById('overview-envs').innerHTML = '<div class="empty-state">Failed to load environments</div>';
+            }
+        }
+
+        // Populate environments in sidebar
+        async function populateEnvironmentsSidebar(environments) {
+            const envList = document.getElementById('environments-list');
+            if (!envList) return;
+
+            // Keep the "All Environments" button
+            let html = `
+                <button class="nav-item nav-subitem" data-view="environments" onclick="switchView('environments', event)">
+                    <span class="icon">📋</span>
+                    <span>All Environments</span>
+                </button>
+            `;
+
+            // Add individual environment buttons
+            environments.forEach(env => {
+                html += `
+                    <button class="nav-item nav-subitem" data-view="env-${env.env_id}" onclick="switchView('env-${env.env_id}', event)" title="${env.name}">
+                        <span class="icon">•</span>
+                        <span class="nav-label">${env.name}</span>
+                        ${env.status === 'active' ? '<span class="status-dot active"></span>' : ''}
+                    </button>
+                `;
+            });
+
+            envList.innerHTML = html;
+        }
+
+        // Load environments list
+        async function loadEnvironmentsList() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/environments`);
+                const environments = await response.json();
+
+                if (environments.length === 0) {
+                    document.getElementById('environments-content').innerHTML = '<div class="empty-state">No environments found</div>';
+                    return;
+                }
+
+                let html = '<div class="panel"><table class="data-table"><thead><tr><th>Environment ID</th><th>Name</th><th>Region</th><th>Cluster</th><th>Status</th><th>Compliance Scope</th></tr></thead><tbody>';
+                environments.forEach(env => {
+                    html += `
+                        <tr>
+                            <td class="cell-mono">${env.env_id}</td>
+                            <td class="cell-name">${env.name}</td>
+                            <td>${env.region || '—'}</td>
+                            <td class="cell-mono">${env.cluster || '—'}</td>
+                            <td><span class="badge-status badge-${env.status}">${env.status}</span></td>
+                            <td>${(env.compliance_scope || []).join(', ') || '—'}</td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+                document.getElementById('environments-content').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading environments:', error);
+                document.getElementById('environments-content').innerHTML = '<div class="empty-state">Failed to load environments</div>';
+            }
+        }
+
+        // Load risks list
+        async function loadRisksList() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/risks`);
+                const risks = await response.json();
+
+                let html = `
+                    <div class="panel">
+                        <h3 style="margin-bottom: 1.5rem;">Add Risk</h3>
+                        <form id="add-risk-form" style="display: grid; gap: 1rem; margin-bottom: 2rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="risk-id" placeholder="Risk ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="risk-env" placeholder="Environment ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <input type="text" id="risk-title" placeholder="Title" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <select id="risk-severity" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                    <option value="">Select Severity</option>
+                                    <option value="low">Low</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                                <input type="text" id="risk-resources" placeholder="Affected Resources (comma-separated)" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <textarea id="risk-desc" placeholder="Description" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
+                            <textarea id="risk-rec" placeholder="Recommendation" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
+                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Risk</button>
+                        </form>
+                    </div>
+                `;
+
+                if (risks.length === 0) {
+                    html += '<div class="empty-state">No risks found</div>';
+                } else {
+                    html += '<div class="panel"><table class="data-table"><thead><tr><th>Risk ID</th><th>Environment</th><th>Title</th><th>Severity</th><th>Description</th><th>Recommendation</th><th>Action</th></tr></thead><tbody>';
+                    risks.forEach(risk => {
+                        html += `
+                            <tr>
+                                <td class="cell-mono">${risk.risk_id}</td>
+                                <td class="cell-mono">${risk.env_id}</td>
+                                <td class="cell-name">${risk.title}</td>
+                                <td><span class="badge-status" style="color: var(--${risk.severity === 'high' ? 'danger' : risk.severity === 'medium' ? 'warn' : 'ok'})">${risk.severity}</span></td>
+                                <td>${risk.description ? risk.description.substring(0, 60) + '...' : '—'}</td>
+                                <td>${risk.recommendation ? risk.recommendation.substring(0, 60) + '...' : '—'}</td>
+                                <td><button onclick="deleteRisk('${risk.risk_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">Delete</button></td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table></div>';
+                }
+
+                document.getElementById('risks-content').innerHTML = html;
+
+                // Attach form handler
+                document.getElementById('add-risk-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const newRisk = {
+                        risk_id: document.getElementById('risk-id').value,
+                        env_id: document.getElementById('risk-env').value,
+                        title: document.getElementById('risk-title').value,
+                        severity: document.getElementById('risk-severity').value,
+                        description: document.getElementById('risk-desc').value,
+                        affected_resources: document.getElementById('risk-resources').value.split(',').map(r => r.trim()).filter(r => r),
+                        recommendation: document.getElementById('risk-rec').value
+                    };
+
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/api/risks`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newRisk)
+                        });
+                        if (response.ok) {
+                            loadRisksList();
+                        } else {
+                            alert('Error adding risk');
+                        }
+                    } catch (error) {
+                        alert('Error: ' + error.message);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading risks:', error);
+                document.getElementById('risks-content').innerHTML = '<div class="empty-state">Failed to load risks</div>';
+            }
+        }
+
+        // Delete risk
+        async function deleteRisk(riskId) {
+            if (!confirm('Are you sure you want to delete this risk?')) return;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/risks/${riskId}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadRisksList();
+                } else {
+                    alert('Error deleting risk');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Load customers list
+        async function loadCustomersList() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/customers`);
+                const customers = await response.json();
+
+                let html = `
+                    <div class="panel">
+                        <h3 style="margin-bottom: 1.5rem;">Add Customer</h3>
+                        <form id="add-customer-form" style="display: grid; gap: 1rem; margin-bottom: 2rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="customer-id" placeholder="Customer ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="customer-name" placeholder="Name" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="customer-env" placeholder="Environment ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="customer-tier" placeholder="Tier" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="customer-bu" placeholder="Business Unit" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="customer-contact" placeholder="Contact Name" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <input type="email" id="customer-email" placeholder="Contact Email" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Customer</button>
+                        </form>
+                    </div>
+                `;
+
+                if (customers.length === 0) {
+                    html += '<div class="empty-state">No customers found</div>';
+                } else {
+                    html += '<div class="panel"><table class="data-table"><thead><tr><th>Customer ID</th><th>Name</th><th>Environment</th><th>Tier</th><th>Business Unit</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+                    customers.forEach(customer => {
+                        html += `
+                            <tr>
+                                <td class="cell-mono">${customer.customer_id}</td>
+                                <td class="cell-name">${customer.name}</td>
+                                <td class="cell-mono">${customer.env_id}</td>
+                                <td>${customer.tier || '—'}</td>
+                                <td>${customer.business_unit || '—'}</td>
+                                <td>${customer.contact_name || '—'}</td>
+                                <td><span class="badge-status badge-${customer.status}">${customer.status}</span></td>
+                                <td><button onclick="deleteCustomer('${customer.customer_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">Delete</button></td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table></div>';
+                }
+
+                document.getElementById('customers-content').innerHTML = html;
+
+                // Attach form handler
+                document.getElementById('add-customer-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const newCustomer = {
+                        customer_id: document.getElementById('customer-id').value,
+                        name: document.getElementById('customer-name').value,
+                        env_id: document.getElementById('customer-env').value,
+                        tier: document.getElementById('customer-tier').value,
+                        business_unit: document.getElementById('customer-bu').value,
+                        contact_name: document.getElementById('customer-contact').value,
+                        contact_email: document.getElementById('customer-email').value,
+                        status: 'active'
+                    };
+
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/api/customers`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newCustomer)
+                        });
+                        if (response.ok) {
+                            loadCustomersList();
+                        } else {
+                            alert('Error adding customer');
+                        }
+                    } catch (error) {
+                        alert('Error: ' + error.message);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading customers:', error);
+                document.getElementById('customers-content').innerHTML = '<div class="empty-state">Failed to load customers</div>';
+            }
+        }
+
+        // Delete customer
+        async function deleteCustomer(customerId) {
+            if (!confirm('Are you sure you want to delete this customer?')) return;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/customers/${customerId}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadCustomersList();
+                } else {
+                    alert('Error deleting customer');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Load security team
+        async function loadSecurityTeam() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/team-members`);
+                const team = await response.json();
+
+                if (team.length === 0) {
+                    document.getElementById('security-content').innerHTML = '<div class="empty-state">No security team members found</div>';
+                    return;
+                }
+
+                let html = `
+                    <div class="panel">
+                        <h3 style="margin-bottom: 1.5rem;">Add Team Member</h3>
+                        <form id="add-member-form" style="display: grid; gap: 1rem; margin-bottom: 2rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="member-id" placeholder="Member ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="member-name" placeholder="Name" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="member-role" placeholder="Role" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="email" id="member-email" placeholder="Email" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="member-dept" placeholder="Department" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="member-reports" placeholder="Reports To" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Member</button>
+                        </form>
+                    </div>
+
+                    <div class="panel"><table class="data-table"><thead><tr><th>Member ID</th><th>Name</th><th>Role</th><th>Email</th><th>Department</th><th>Reports To</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+                
+                team.forEach(member => {
+                    html += `
+                        <tr>
+                            <td class="cell-mono">${member.member_id || '—'}</td>
+                            <td class="cell-name">${member.name || '—'}</td>
+                            <td>${member.role || '—'}</td>
+                            <td>${member.email || '—'}</td>
+                            <td>${member.department || '—'}</td>
+                            <td>${member.reports_to || '—'}</td>
+                            <td><span class="badge-status badge-${member.status || 'active'}">${member.status || 'active'}</span></td>
+                            <td><button onclick="deleteMember('${member.member_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">Delete</button></td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+                document.getElementById('security-content').innerHTML = html;
+
+                // Attach form handler
+                document.getElementById('add-member-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const newMember = {
+                        member_id: document.getElementById('member-id').value,
+                        name: document.getElementById('member-name').value,
+                        role: document.getElementById('member-role').value,
+                        email: document.getElementById('member-email').value,
+                        department: document.getElementById('member-dept').value,
+                        reports_to: document.getElementById('member-reports').value,
+                        status: 'active'
+                    };
+
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/api/team-members`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newMember)
+                        });
+                        if (response.ok) {
+                            loadSecurityTeam();
+                        } else {
+                            alert('Error adding team member');
+                        }
+                    } catch (error) {
+                        alert('Error: ' + error.message);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading security team:', error);
+                document.getElementById('security-content').innerHTML = '<div class="empty-state">No security team data available</div>';
+            }
+        }
+
+        // Delete team member
+        async function deleteMember(memberId) {
+            if (!confirm('Are you sure you want to delete this team member?')) return;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/team-members/${memberId}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadSecurityTeam();
+                } else {
+                    alert('Error deleting team member');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Load organization chart (visual representation)
+        async function loadOrgChart() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/org-chart`);
+                const data = await response.json();
+
+                if (!data || Object.keys(data).length === 0) {
+                    document.getElementById('orgchart-content').innerHTML = '<div class="empty-state">No org chart data found</div>';
+                    return;
+                }
+
+                // Function to render org chart recursively
+                function renderOrgNode(person, children = []) {
+                    let html = `
+                        <div class="org-node">
+                            <div class="org-node-name">${person.name}</div>
+                            <div class="org-node-role">${person.role}</div>
+                            <div class="org-node-email">${person.email}</div>
+                        </div>
+                    `;
+                    
+                    if (children && children.length > 0) {
+                        html += '<div class="org-node-children">';
+                        children.forEach(child => {
+                            html += '<div class="org-child-wrapper">';
+                            html += renderOrgNode(child.person, child.children);
+                            html += '</div>';
+                        });
+                        html += '</div>';
+                    }
+                    
+                    return html;
+                }
+
+                // Build org chart from data
+                let html = '<div class="org-tree">';
+                
+                // CEO at top level
+                const ceoLevel = `<div class="org-level">${renderOrgNode(data.ceo, data.directReports)}</div>`;
+                html += ceoLevel;
+                
+                html += '</div>';
+                document.getElementById('orgchart-content').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading org chart:', error);
+                document.getElementById('orgchart-content').innerHTML = '<div class="empty-state">No org chart data available</div>';
+            }
+        }
+
+        // Load initial overview
+        document.addEventListener('DOMContentLoaded', loadOverview);
+    </script>
+</body>
+</html>

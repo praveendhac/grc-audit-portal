@@ -1,0 +1,105 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-script
+  namespace: grc-prod
+data:
+  init.sql: |
+    -- Create environments table
+    CREATE TABLE IF NOT EXISTS environments (
+      id SERIAL PRIMARY KEY,
+      env_id VARCHAR(50) UNIQUE NOT NULL,
+      name VARCHAR(255) NOT NULL,
+      region VARCHAR(100),
+      cluster VARCHAR(255),
+      status VARCHAR(50) DEFAULT 'active',
+      compliance_scope TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Create risks table (unified, with env_id foreign key)
+    CREATE TABLE IF NOT EXISTS risks (
+      id SERIAL PRIMARY KEY,
+      risk_id VARCHAR(50) UNIQUE NOT NULL,
+      env_id VARCHAR(50) NOT NULL REFERENCES environments(env_id) ON DELETE CASCADE,
+      title VARCHAR(255) NOT NULL,
+      severity VARCHAR(50) NOT NULL,
+      description TEXT,
+      affected_resources TEXT,
+      recommendation TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(env_id) REFERENCES environments(env_id)
+    );
+
+    -- Create customers table (per-environment vendors)
+    CREATE TABLE IF NOT EXISTS customers (
+      id SERIAL PRIMARY KEY,
+      customer_id VARCHAR(50) UNIQUE NOT NULL,
+      env_id VARCHAR(50) NOT NULL REFERENCES environments(env_id) ON DELETE CASCADE,
+      name VARCHAR(255) NOT NULL,
+      tier VARCHAR(50),
+      onboarded_date DATE,
+      business_unit VARCHAR(100),
+      contact_name VARCHAR(255),
+      contact_email VARCHAR(255),
+      status VARCHAR(50) DEFAULT 'active',
+      tags TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Create team_members table
+    CREATE TABLE IF NOT EXISTS team_members (
+      id SERIAL PRIMARY KEY,
+      member_id VARCHAR(50) UNIQUE NOT NULL,
+      name VARCHAR(255) NOT NULL,
+      role VARCHAR(255) NOT NULL,
+      email VARCHAR(255),
+      department VARCHAR(100),
+      reports_to VARCHAR(255),
+      status VARCHAR(50) DEFAULT 'active',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Seed initial data
+    INSERT INTO environments (env_id, name, region, cluster, status, compliance_scope) VALUES
+      ('prod-mum1', 'Production - Mumbai', 'ap-south-1', 'eks-prod-mum1', 'active', 'PCI-DSS,ISO27001'),
+      ('prod-blr1', 'Production - Bangalore', 'ap-south-2', 'eks-prod-blr1', 'active', 'PCI-DSS,SOC2'),
+      ('staging-mum1', 'Staging - Mumbai', 'ap-south-1', 'eks-stg-mum1', 'active', '')
+    ON CONFLICT (env_id) DO NOTHING;
+
+    INSERT INTO risks (risk_id, env_id, title, severity, description, affected_resources, recommendation) VALUES
+      ('RISK-001', 'prod-mum1', 'Port 21/tcp (FTP) open', 'high', 
+       'FTP service is exposed on port 21, which transmits credentials in plaintext',
+       '10.0.1.5,10.0.2.10', 'Disable FTP and use SFTP instead'),
+      ('RISK-002', 'prod-mum1', 'Wide open CIDR 0.0.0.0/0', 'high',
+       'Security group allows inbound traffic from anywhere',
+       'sg-prod-mum1-web,sg-prod-mum1-db', 'Restrict CIDR to specific IP ranges'),
+      ('RISK-003', 'prod-blr1', 'Insecure TLS version 1.0 used', 'high',
+       'TLS 1.0 is deprecated and contains known vulnerabilities',
+       'load-balancer-blr1,api-server-blr1', 'Upgrade to TLS 1.2 or higher')
+    ON CONFLICT (risk_id) DO NOTHING;
+
+    INSERT INTO customers (customer_id, env_id, name, tier, onboarded_date, business_unit, contact_name, contact_email, status, tags) VALUES
+      ('CUST-1001', 'prod-mum1', 'Acme Fintech Pvt Ltd', 'enterprise', '2024-03-01', 'payments', 'Ravi Kumar', 'ravi.kumar@acmefintech.com', 'active', 'pci-in-scope,high-priority'),
+      ('CUST-1002', 'prod-mum1', 'Bright Retail Solutions', 'standard', '2024-06-12', 'lending', 'Sita Rao', 'sita.rao@brightretail.in', 'active', ''),
+      ('CUST-2001', 'prod-blr1', 'Nova Insurance Tech', 'enterprise', '2025-01-10', 'insurance', 'Anil Mehta', 'anil.mehta@novains.com', 'active', 'gdpr-relevant')
+    ON CONFLICT (customer_id) DO NOTHING;
+
+    INSERT INTO team_members (member_id, name, role, email, department, reports_to, status) VALUES
+      ('SEC-001', 'Rajesh Kumar', 'Chief Security Officer', 'rajesh.kumar@company.com', 'Security & Compliance', 'Vikram Singh (CEO)', 'active'),
+      ('SEC-002', 'Priya Sharma', 'Security Manager', 'priya.sharma@company.com', 'Security & Compliance', 'Rajesh Kumar', 'active'),
+      ('SEC-003', 'Aditya Patel', 'Compliance Officer', 'aditya.patel@company.com', 'Risk & Compliance', 'Rajesh Kumar', 'active'),
+      ('SEC-004', 'Sanjana Desai', 'Security Architect', 'sanjana.desai@company.com', 'Security & Compliance', 'Rajesh Kumar', 'active')
+    ON CONFLICT (member_id) DO NOTHING;
+
+    -- Create indexes for performance
+    CREATE INDEX IF NOT EXISTS idx_risks_env_id ON risks(env_id);
+    CREATE INDEX IF NOT EXISTS idx_risks_severity ON risks(severity);
+    CREATE INDEX IF NOT EXISTS idx_customers_env_id ON customers(env_id);
+    CREATE INDEX IF NOT EXISTS idx_customers_status ON customers(status);
+    CREATE INDEX IF NOT EXISTS idx_team_members_member_id ON team_members(member_id);
+    CREATE INDEX IF NOT EXISTS idx_team_members_status ON team_members(status);

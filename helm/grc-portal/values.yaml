@@ -282,7 +282,7 @@ resources:
 # ── Liveness & readiness probes ───────────────────────────────────────────────
 livenessProbe:
   httpGet:
-    path: /home
+    path: /health
     port: 5400
   initialDelaySeconds: 15
   periodSeconds: 20
@@ -290,7 +290,7 @@ livenessProbe:
 
 readinessProbe:
   httpGet:
-    path: /home
+    path: /health
     port: 5400
   initialDelaySeconds: 5
   periodSeconds: 10
@@ -329,3 +329,11 @@ extraEnv: []
 # ── Extra volume mounts / volumes ─────────────────────────────────────────────
 extraVolumeMounts: []
 extraVolumes: []
+# ── PostgreSQL configuration ───────────────────────────────────────────────────────────────
+postgres:
+  enabled: true
+  host: postgres              # service name
+  port: 5432
+  database: grcdb
+  username: grcuser
+  password: grcpassword       # Change this in production! Use secrets management (e.g., AWS Secrets Manager, HashiCorp Vault)

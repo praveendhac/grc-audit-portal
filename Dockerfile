@@ -22,6 +22,7 @@ COPY --from=builder /install /usr/local
 
 # Copy application source
 COPY app.py .
+COPY models.py .
 COPY static/  static/
 COPY templates/ templates/
 COPY data/      data/
