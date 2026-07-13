@@ -1,0 +1,331 @@
+# ── Replica count ────────────────────────────────────────────────────────────
+replicaCount: 3
+
+# ── Container image ──────────────────────────────────────────────────────────
+image:
+  # Override with your registry path, e.g. 123456789.dkr.ecr.ap-south-1.amazonaws.com/grc-portal
+  repository: grc-portal
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# ── Name overrides ───────────────────────────────────────────────────────────
+nameOverride: ""
+fullnameOverride: ""
+
+# ── Service account ──────────────────────────────────────────────────────────
+serviceAccount:
+  create: true
+  automountToken: false
+  annotations: {}   # eks.amazonaws.com/role-arn: arn:aws:iam::ACCOUNT:role/ROLE
+  name: ""
+
+# ── Pod metadata ─────────────────────────────────────────────────────────────
+podAnnotations: {}
+podLabels: {}
+
+# ── Pod-level security context (applies to all containers) ───────────────────
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+# ── Container-level security context ─────────────────────────────────────────
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  readOnlyRootFilesystem: false   # Flask writes session data; data dir is on PVC
+  capabilities:
+    drop:
+      - ALL
+
+# ── Flask application settings ────────────────────────────────────────────────
+flask:
+  env: production           # sets FLASK_ENV; disables debug mode
+  port: 5400
+  # Secret key for Flask sessions. Leave empty to auto-generate a random secret.
+  secretKey: ""
+
+# ── Service ───────────────────────────────────────────────────────────────────
+service:
+  type: ClusterIP           # ClusterIP | NodePort | LoadBalancer
+  port: 80
+  targetPort: 5400
+  # nodePort: 30080         # only used when type=NodePort
+  annotations: {}
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: false
+  className: ""             # e.g. nginx, alb, azure/application-gateway
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+    # alb.ingress.kubernetes.io/scheme: internet-facing        # EKS ALB
+    # appgw.ingress.kubernetes.io/ssl-redirect: "true"         # AKS App GW
+  hosts:
+    - host: grc-portal.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  # tls:
+  #   - secretName: grc-portal-tls
+  #     hosts:
+  #       - grc-portal.example.com
+
+# ── Data files (stored as ConfigMaps, mounted read-only) ─────────────────────
+# Edit these values to update application data. Changes take effect after:
+#   helm upgrade <release> ./helm/grc-portal
+# NOTE: In-app GUI edits (add/edit/delete) are ephemeral in Kubernetes —
+#       they survive until the pod restarts. Manage data here via Helm/GitOps.
+configData:
+  # -- data/environments.yaml --
+  environments: |
+    environments:
+      - env_id: prod-mum1
+        name: "Production - Mumbai"
+        region: ap-south-1
+        cluster: eks-prod-mum1
+        status: active
+        compliance_scope:
+          - PCI-DSS
+          - ISO27001
+        created_at: "2024-01-15"
+      - env_id: prod-blr1
+        name: "Production - Bangalore"
+        region: ap-south-2
+        cluster: eks-prod-blr1
+        status: active
+        compliance_scope:
+          - PCI-DSS
+          - SOC2
+        created_at: "2024-05-20"
+      - env_id: staging-mum1
+        name: "Staging - Mumbai"
+        region: ap-south-1
+        cluster: eks-stg-mum1
+        status: active
+        compliance_scope: []
+        created_at: "2024-02-01"
+
+  # -- data/security_team.yaml --
+  securityTeam: |
+    hierarchy:
+      name: APAC CEO & Global CTO
+      title: APAC CEO & Global CTO
+      person: Rajesh Sharma
+      children:
+        - name: Head of Security
+          title: Head of Information Security
+          person: Priya Nair
+          children:
+            - name: Cloud Security
+              title: Cloud Security Team Lead
+              person: Ankit Verma
+              children:
+                - name: Infra Hardening
+                  title: Infrastructure Security Engineer
+                  person: Rohan Das
+                  children: []
+                - name: IAM & Access Control
+                  title: IAM Engineer
+                  person: Meera Iyer
+                  children: []
+            - name: AppSec
+              title: Application Security Team Lead
+              person: Sunita Rao
+              children:
+                - name: SAST / DAST
+                  title: Application Security Engineer
+                  person: Siddharth Kumar
+                  children: []
+                - name: Pen Testing
+                  title: Penetration Testing Engineer
+                  person: Neha Gupta
+                  children: []
+            - name: GRC
+              title: GRC Lead
+              person: Vikram Mehta
+              children:
+                - name: Risk Management
+                  title: Risk Analyst
+                  person: Arjun Nair
+                  children: []
+                - name: Compliance Audit
+                  title: Compliance Analyst
+                  person: Pooja Sharma
+                  children: []
+        - name: VP Engineering
+          title: Vice President of Engineering
+          person: Arun Patel
+          children:
+            - name: DevOps
+              title: DevOps Team Lead
+              person: Kavita Singh
+              children: []
+            - name: Platform Engineering
+              title: Platform Engineering Lead
+              person: Deepak Joshi
+              children: []
+    teams:
+      - id: cloud-security
+        name: Cloud Security
+        lead: Head of Security
+        size: 4
+        focus_areas: [Infrastructure Hardening, IAM & Access Control, Cloud Posture Management, Secrets Management]
+      - id: appsec
+        name: Application Security
+        lead: Head of Security
+        size: 3
+        focus_areas: [SAST / DAST Scanning, Penetration Testing, Secure Code Review, Dependency Audits]
+      - id: grc
+        name: Governance, Risk & Compliance
+        lead: Head of Security
+        size: 3
+        focus_areas: [Risk Assessment, Compliance Audits, Policy Management, Vendor Risk Reviews]
+      - id: devops
+        name: DevOps
+        lead: VP Engineering
+        size: 5
+        focus_areas: [CI/CD Pipeline Security, Container Security, Infrastructure as Code, Incident Response]
+      - id: platform
+        name: Platform Engineering
+        lead: VP Engineering
+        size: 4
+        focus_areas: [Kubernetes Management, Observability & Monitoring, Service Mesh, Environment Provisioning]
+
+  # -- data/customers/<env_id>.yaml --
+  customers:
+    prod-mum1: |
+      customers:
+        - customer_id: CUST-1001
+          name: "Acme Fintech Pvt Ltd"
+          tier: enterprise
+          onboarded_date: "2024-03-01"
+          business_unit: payments
+          contact_name: "Ravi Kumar"
+          contact_email: ravi.kumar@acmefintech.com
+          status: active
+          tags: [pci-in-scope, high-priority]
+        - customer_id: CUST-1002
+          name: "Bright Retail Solutions"
+          tier: standard
+          onboarded_date: "2024-06-12"
+          business_unit: lending
+          contact_name: "Sita Rao"
+          contact_email: sita.rao@brightretail.in
+          status: active
+          tags: []
+    prod-blr1: |
+      customers:
+        - customer_id: CUST-2001
+          name: "Nova Insurance Tech"
+          tier: enterprise
+          onboarded_date: "2025-01-10"
+          business_unit: insurance
+          contact_name: "Anil Mehta"
+          contact_email: anil.mehta@novains.com
+          status: active
+          tags: [gdpr-relevant]
+    staging-mum1: |
+      customers: []
+
+  # -- data/risks/<env_id>.yaml --
+  risks:
+    prod-mum1: |
+      risks:
+        - id: RISK-001
+          env_id: prod-mum1
+          title: "Port 21/tcp (FTP) open"
+          severity: high
+          description: "FTP service is exposed on port 21, which transmits credentials in plaintext"
+          affected_resources: ["10.0.1.5", "10.0.2.10"]
+          recommendation: "Disable FTP and use SFTP instead"
+          created_at: "2024-01-20"
+        - id: RISK-002
+          env_id: prod-mum1
+          title: "Wide open CIDR 0.0.0.0/0"
+          severity: high
+          description: "Security group allows inbound traffic from anywhere (0.0.0.0/0)"
+          affected_resources: ["sg-prod-mum1-web", "sg-prod-mum1-db"]
+          recommendation: "Restrict CIDR to specific IP ranges or security groups"
+          created_at: "2024-01-22"
+    prod-blr1: |
+      risks:
+        - id: RISK-003
+          env_id: prod-blr1
+          title: "Insecure TLS version 1.0 used"
+          severity: high
+          description: "TLS 1.0 is deprecated and contains known vulnerabilities"
+          affected_resources: ["load-balancer-blr1", "api-server-blr1"]
+          recommendation: "Upgrade to TLS 1.2 or higher"
+          created_at: "2024-02-01"
+    staging-mum1: |
+      risks: []
+
+# ── Resource requests & limits ────────────────────────────────────────────────
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+# ── Liveness & readiness probes ───────────────────────────────────────────────
+livenessProbe:
+  httpGet:
+    path: /home
+    port: 5400
+  initialDelaySeconds: 15
+  periodSeconds: 20
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /home
+    port: 5400
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  failureThreshold: 3
+
+# ── Horizontal Pod Autoscaler ─────────────────────────────────────────────────
+autoscaling:
+  enabled: false
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# ── Pod Disruption Budget ─────────────────────────────────────────────────────
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2           # keep at least 2 pods up during disruptions
+
+# ── Scheduling ────────────────────────────────────────────────────────────────
+nodeSelector: {}
+tolerations: []
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchLabels: {}   # filled in by _helpers.tpl at render time
+          topologyKey: kubernetes.io/hostname
+
+# ── Extra environment variables ───────────────────────────────────────────────
+extraEnv: []
+# - name: MY_VAR
+#   value: "my-value"
+
+# ── Extra volume mounts / volumes ─────────────────────────────────────────────
+extraVolumeMounts: []
+extraVolumes: []

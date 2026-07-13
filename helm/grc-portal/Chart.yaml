@@ -1,0 +1,13 @@
+apiVersion: v2
+name: grc-portal
+description: GRC Audit Portal – Governance, Risk & Compliance dashboard (Flask + YAML)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - grc
+  - compliance
+  - security
+  - flask
+maintainers:
+  - name: platform-team

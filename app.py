@@ -4,7 +4,7 @@ from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, flash
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key-change-me"  # replace before any real deployment
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
 
 DATA_FILE = os.path.join(os.path.dirname(__file__), "data", "environments.yaml")
 RISKS_DIR = os.path.join(os.path.dirname(__file__), "data", "risks")

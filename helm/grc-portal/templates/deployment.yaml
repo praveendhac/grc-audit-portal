@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "grc-portal.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "grc-portal.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "grc-portal.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        # Roll pods automatically when ConfigMap data or Secret changes
+        checksum/config: {{ toYaml .Values.configData | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "grc-portal.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "grc-portal.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.flask.port }}
+              protocol: TCP
+          env:
+            - name: FLASK_ENV
+              value: {{ .Values.flask.env | quote }}
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "grc-portal.secretName" . }}
+                  key: secret-key
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            # Root data files: environments.yaml + security_team.yaml
+            - name: data-main
+              mountPath: /app/data/environments.yaml
+              subPath: environments.yaml
+              readOnly: true
+            - name: data-main
+              mountPath: /app/data/security_team.yaml
+              subPath: security_team.yaml
+              readOnly: true
+            # Per-environment customer files
+            {{- range $envId := (keys .Values.configData.customers | sortAlpha) }}
+            - name: data-customers
+              mountPath: {{ printf "/app/data/customers/%s.yaml" $envId }}
+              subPath: {{ printf "%s.yaml" $envId }}
+              readOnly: true
+            {{- end }}
+            # Per-environment risk files
+            {{- range $envId := (keys .Values.configData.risks | sortAlpha) }}
+            - name: data-risks
+              mountPath: {{ printf "/app/data/risks/%s.yaml" $envId }}
+              subPath: {{ printf "%s.yaml" $envId }}
+              readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+
+      volumes:
+        - name: data-main
+          configMap:
+            name: {{ include "grc-portal.fullname" . }}-main
+        - name: data-customers
+          configMap:
+            name: {{ include "grc-portal.fullname" . }}-customers
+        - name: data-risks
+          configMap:
+            name: {{ include "grc-portal.fullname" . }}-risks
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

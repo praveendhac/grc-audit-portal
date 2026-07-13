@@ -1,0 +1,40 @@
+# ConfigMap 1 – root data files: environments.yaml and security_team.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "grc-portal.fullname" . }}-main
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "grc-portal.labels" . | nindent 4 }}
+  annotations:
+    # Roll pods when data changes
+    checksum/config: {{ toYaml .Values.configData | sha256sum }}
+data:
+  environments.yaml: {{ .Values.configData.environments | quote }}
+  security_team.yaml: {{ .Values.configData.securityTeam | quote }}
+---
+# ConfigMap 2 – per-environment customer files  (data/customers/<env>.yaml)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "grc-portal.fullname" . }}-customers
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "grc-portal.labels" . | nindent 4 }}
+data:
+  {{- range $envId, $content := .Values.configData.customers }}
+  {{ printf "%s.yaml" $envId }}: {{ $content | quote }}
+  {{- end }}
+---
+# ConfigMap 3 – per-environment risk files  (data/risks/<env>.yaml)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "grc-portal.fullname" . }}-risks
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "grc-portal.labels" . | nindent 4 }}
+data:
+  {{- range $envId, $content := .Values.configData.risks }}
+  {{ printf "%s.yaml" $envId }}: {{ $content | quote }}
+  {{- end }}
