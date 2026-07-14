@@ -1,16 +1,46 @@
 # Helm Chart Documentation
 
-Complete guide to the GRC Portal Helm chart including templating, configuration management, credential handling, and values.yaml options.
+Complete guide to the GRC Portal Helm chart including templating, configuration management, credential handling, and values.yaml options. This document covers production-grade Kubernetes deployment using Helm 3.
+
+> **See Also**: For other deployment methods, refer to [README.md](README.md):
+> - [Standalone Application Deployment](README.md#method-1-standalone-application)
+> - [Docker Deployment](README.md#method-2-docker-deployment)
+> - [Kubernetes with Helm Deployment](README.md#method-3-kubernetes-with-helm)
 
 ## Table of Contents
 
+- [Quick Reference](#quick-reference)
 - [Overview](#overview)
 - [Chart Structure](#chart-structure)
 - [Templating](#templating)
 - [Values Configuration](#values-configuration)
+- [Docker Image Management](#docker-image-management)
 - [Credential Management](#credential-management)
 - [Deployment Examples](#deployment-examples)
+- [Advanced Features](#advanced-features)
 - [Troubleshooting](#troubleshooting)
+
+## Quick Reference
+
+**First-time Helm deployment?**
+```bash
+# 1. Build Docker image
+docker build -t grc-portal:latest .
+
+# 2. Push to registry (minikube example)
+minikube image load grc-portal:latest
+
+# 3. Create namespace
+kubectl create namespace grc-prod
+
+# 4. Deploy with Helm
+helm install grc-portal ./helm/grc-portal -n grc-prod
+
+# 5. Verify
+kubectl get all -n grc-prod
+```
+
+For detailed step-by-step instructions, see [README.md - Method 3: Kubernetes with Helm](README.md#method-3-kubernetes-with-helm).
 
 ## Overview
 
@@ -261,6 +291,20 @@ ingress:
           pathType: Prefix
   tls: []
 
+targetMemoryUtilizationPercentage: 80
+
+# Ingress configuration (optional)
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: grc.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
 # Pod Disruption Budget
 podDisruptionBudget:
   enabled: true
@@ -284,6 +328,137 @@ Values are applied in this order (later overrides earlier):
 2. **Parent chart values** (if using umbrella chart)
 3. **Values from `-f` flag** (helm install -f custom-values.yaml)
 4. **Values from `--set`** (helm install --set key=value)
+
+## Docker Image Management
+
+### Building Docker Images
+
+#### Local Development (Minikube)
+
+```bash
+# Build image directly in minikube
+minikube image build -t grc-portal:latest .
+
+# Or build locally and load into minikube
+docker build -t grc-portal:latest .
+minikube image load grc-portal:latest
+
+# Verify image is loaded
+minikube image ls | grep grc-portal
+```
+
+#### Production Registry (Docker Hub)
+
+```bash
+# Build image
+docker build -t username/grc-portal:1.0.0 .
+
+# Login to Docker Hub
+docker login
+
+# Push image
+docker push username/grc-portal:1.0.0
+
+# Update values.yaml
+image:
+  repository: username/grc-portal
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+```
+
+#### Production Registry (AWS ECR)
+
+```bash
+# Create repository
+aws ecr create-repository --repository-name grc-portal --region us-east-1
+
+# Build and tag image
+docker build -t grc-portal:1.0.0 .
+docker tag grc-portal:1.0.0 123456789.dkr.ecr.us-east-1.amazonaws.com/grc-portal:1.0.0
+
+# Login to ECR
+aws ecr get-login-password --region us-east-1 | \
+  docker login --username AWS --password-stdin 123456789.dkr.ecr.us-east-1.amazonaws.com
+
+# Push image
+docker push 123456789.dkr.ecr.us-east-1.amazonaws.com/grc-portal:1.0.0
+
+# Update values.yaml
+image:
+  repository: 123456789.dkr.ecr.us-east-1.amazonaws.com/grc-portal
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+```
+
+#### Production Registry (Azure Container Registry)
+
+```bash
+# Create registry
+az acr create --resource-group mygroup --name myregistry --sku Basic
+
+# Build and push
+az acr build --registry myregistry --image grc-portal:1.0.0 .
+
+# Update values.yaml
+image:
+  repository: myregistry.azurecr.io/grc-portal
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+```
+
+### Image Pull Policies
+
+```yaml
+# IfNotPresent (default) - Use local image if exists, otherwise pull
+imagePullPolicy: IfNotPresent
+
+# Always - Always pull latest image (recommended for production)
+imagePullPolicy: Always
+
+# Never - Only use local image (development only)
+imagePullPolicy: Never
+```
+
+### Image Pull Secrets (Private Registries)
+
+If using private registries, create a secret:
+
+```bash
+kubectl create secret docker-registry regcred \
+  --docker-server=<registry-server> \
+  --docker-username=<username> \
+  --docker-password=<password> \
+  -n grc-prod
+```
+
+Update values.yaml:
+
+```yaml
+imagePullSecrets:
+  - name: regcred
+```
+
+### Image Versioning Strategy
+
+**Recommended naming convention**:
+- `grc-portal:latest` - Development builds
+- `grc-portal:1.0.0` - Release versions (immutable)
+- `grc-portal:1.0` - Patch stream (tracks latest 1.0.x)
+- `grc-portal:1` - Major stream (tracks latest 1.x.x)
+
+**Helm deployment with versioning**:
+
+```bash
+# Pin to specific version
+helm install grc-portal ./helm/grc-portal \
+  -n grc-prod \
+  --set image.tag="1.0.0"
+
+# Update to new version
+helm upgrade grc-portal ./helm/grc-portal \
+  -n grc-prod \
+  --set image.tag="1.1.0"
+```
 
 ## Credential Management
 
@@ -582,6 +757,18 @@ dependencies:
   - name: grc-portal
     version: "1.0.0"
     repository: "file://../grc-portal"
+```
+
+### Development Deployment
+
+```bash
+helm install grc-portal ./helm/grc-portal \
+  -n grc-dev \
+  --create-namespace \
+  --set replicaCount=1 \
+  --set flask.debug=true \
+  --set postgres.persistence.size=1Gi \
+  --set autoscaling.enabled=false
 ```
 
 ## Troubleshooting

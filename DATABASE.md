@@ -2,6 +2,12 @@
 
 Complete reference for the GRC Portal database including schema design, credentials, connectivity, APIs, and authentication mechanisms.
 
+> **See Also**: For deployment methods and application setup, refer to [README.md](README.md):
+> - [Standalone Application](README.md#method-1-standalone-application)
+> - [Docker Deployment](README.md#method-2-docker-deployment)
+> - [Kubernetes with Helm](README.md#method-3-kubernetes-with-helm)
+> - [Database Management](README.md#management)
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -11,9 +17,11 @@ Complete reference for the GRC Portal database including schema design, credenti
 - [Application Connectivity](#application-connectivity)
 - [Data Models](#data-models)
 - [API Reference](#api-reference)
+- [CSV Data Import](#csv-data-import)
 - [Query Examples](#query-examples)
 - [Performance Tuning](#performance-tuning)
 - [Backup and Recovery](#backup-and-recovery)
+- [Troubleshooting](#troubleshooting)
 
 ## Overview
 
@@ -423,6 +431,81 @@ kubectl port-forward svc/postgres 5432:5432 -n grc-prod &
 psql postgresql://grcuser:grcpassword@localhost:5432/grcdb
 ```
 
+## Connectivity from Different Deployment Methods
+
+### Standalone Deployment
+
+**Connection Example**:
+```bash
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_NAME=grcdb
+export DB_USER=grcuser
+export DB_PASS=grcpassword
+
+# Test connection
+psql postgresql://$DB_USER:$DB_PASS@$DB_HOST:$DB_PORT/$DB_NAME -c "SELECT 1;"
+```
+
+**With Remote PostgreSQL**:
+```bash
+export DB_HOST=postgres.example.com
+export DB_PORT=5432
+export DB_NAME=grcdb
+export DB_USER=grcuser
+export DB_PASS=grcpassword
+
+# Flask will connect using these variables
+python app.py
+```
+
+### Docker Deployment
+
+**Docker Compose Service Name** (internal):
+```bash
+# From Flask container, connect to postgres service
+DB_HOST=postgres  # Service name defined in docker-compose.yml
+DB_PORT=5432
+DB_NAME=grcdb
+```
+
+**Host Machine Connection**:
+```bash
+# Connect to exposed port on host machine
+psql postgresql://grcuser:grcpassword@localhost:5432/grcdb
+
+# Or via Docker
+docker exec -it grc-postgres psql -U grcuser -d grcdb -c "SELECT 1;"
+```
+
+### Kubernetes Deployment
+
+**Pod-to-Pod Connection** (internal):
+```bash
+# From Flask pod, connect to postgres service
+DB_HOST=postgres         # Kubernetes service DNS name
+DB_PORT=5432
+DB_NAME=grcdb
+
+# Or fully qualified
+DB_HOST=postgres.grc-prod.svc.cluster.local
+```
+
+**External Connection** (via port-forward):
+```bash
+# Port forward from host
+kubectl port-forward svc/postgres 5432:5432 -n grc-prod &
+
+# Connect from host machine
+psql postgresql://grcuser:grcpassword@localhost:5432/grcdb
+```
+
+**Verify from Flask Pod**:
+```bash
+kubectl exec -it <flask-pod> -n grc-prod -- \
+  psql postgresql://grcuser:grcpassword@postgres:5432/grcdb -c "SELECT 1;"
+```
+
 ## Data Models
 
 ### Environment Model
@@ -719,7 +802,119 @@ Content-Type: application/json
 DELETE /api/team-members/<member_id>
 ```
 
-## Query Examples
+## CSV Data Import
+
+### Bulk Data Upload
+
+The GRC Portal supports bulk data import via CSV files for all entity types. Each CSV file must include specific mandatory fields.
+
+### Environments CSV
+
+**Mandatory Fields**: `env_id`, `name`  
+**Optional Fields**: `region`, `cluster`, `status`, `compliance_scope`
+
+**Example CSV** (`environments.csv`):
+```csv
+env_id,name,region,cluster,status,compliance_scope
+prod-mum1,Production - Mumbai,ap-south-1,eks-prod-mum1,active,PCI-DSS,HIPAA
+staging-mum1,Staging - Mumbai,ap-south-1,eks-staging-mum1,active,PCI-DSS
+dev-mum1,Development - Mumbai,ap-south-1,minikube-dev,active,none
+```
+
+**Upload via API**:
+```bash
+curl -X POST http://localhost:5400/api/environments/upload-csv \
+  -F "file=@environments.csv"
+```
+
+### Risks CSV
+
+**Mandatory Fields**: `risk_id`, `env_id`, `title`, `severity`  
+**Optional Fields**: `description`, `affected_resources`, `recommendation`, `mitigation_status`, `impact_rating`, `likelihood_rating`
+
+**Example CSV** (`risks.csv`):
+```csv
+risk_id,env_id,title,severity,description,affected_resources,recommendation
+RISK-001,prod-mum1,Port 21/tcp (FTP) open,high,FTP service exposed,10.0.1.5|10.0.2.10,Disable FTP and use SFTP
+RISK-002,prod-mum1,SSL/TLS not enforced,medium,Mixed HTTP/HTTPS traffic,api-server-01|api-server-02,Enable HSTS headers
+RISK-003,staging-mum1,Debug mode enabled,low,Flask debug=True in staging,staging-web-01,Set debug=False in production
+```
+
+**Upload via API**:
+```bash
+curl -X POST http://localhost:5400/api/risks/upload-csv \
+  -F "file=@risks.csv"
+```
+
+### Customers (Vendors) CSV
+
+**Mandatory Fields**: `customer_id`, `env_id`, `name`  
+**Optional Fields**: `tier`, `onboarded_date`, `business_unit`, `contact_name`, `contact_email`, `status`, `tags`
+
+**Example CSV** (`customers.csv`):
+```csv
+customer_id,env_id,name,tier,business_unit,contact_name,contact_email,status,tags
+CUST-001,prod-mum1,Acme Fintech,enterprise,payments,Ravi Kumar,ravi@acme.com,active,pci-scope|high-priority
+CUST-002,prod-mum1,TechVendor Inc,standard,infrastructure,John Smith,john@techvendor.com,active,monitoring
+CUST-003,staging-mum1,StartupXYZ,startup,analytics,Sarah Chen,sarah@startupxyz.com,active,new-client
+```
+
+**Upload via API**:
+```bash
+curl -X POST http://localhost:5400/api/customers/upload-csv \
+  -F "file=@customers.csv"
+```
+
+### Team Members CSV
+
+**Mandatory Fields**: `name`, `role`  
+**Optional Fields**: `email`, `department`, `reports_to`, `status`  
+**Auto-Generated**: `member_id` (e.g., TM-001, TM-002) - Do not include in CSV
+
+**Example CSV** (`team_members.csv`):
+```csv
+name,role,email,department,reports_to,status
+Rajesh Kumar,Chief Security Officer,rajesh@company.com,Security & Compliance,CEO,active
+Priya Singh,Risk Manager,priya@company.com,Security & Compliance,Rajesh Kumar,active
+Vikram Patel,Compliance Analyst,vikram@company.com,Compliance,Priya Singh,active
+```
+
+**Upload via API**:
+```bash
+curl -X POST http://localhost:5400/api/team-members/upload-csv \
+  -F "file=@team_members.csv"
+```
+
+### CSV Upload Response
+
+**Success Response** (201 Created):
+```json
+{
+  "message": "Successfully uploaded 3 risks",
+  "created": 3,
+  "failed": 0,
+  "errors": []
+}
+```
+
+**Error Response** (400 Bad Request):
+```json
+{
+  "error": "Missing mandatory fields",
+  "required_fields": ["risk_id", "env_id", "title", "severity"],
+  "details": "Row 2: Missing field 'severity'"
+}
+```
+
+### CSV Best Practices
+
+1. **Encoding**: Use UTF-8 encoding for CSV files
+2. **Delimiters**: Use comma (,) as field separator
+3. **Quotes**: Wrap fields containing commas with quotes: `"New York, NY"`
+4. **Dates**: Use YYYY-MM-DD format for date fields
+5. **Lists**: Use pipe (|) separator for multi-value fields: `pci|hipaa|sox`
+6. **Testing**: Start with small test data before bulk import
+7. **Backup**: Always backup database before bulk import
 
 ### Useful SQL Queries
 
@@ -893,6 +1088,173 @@ kubectl create secret generic postgres-credentials \
 4. **Restart application**:
 ```bash
 kubectl rollout restart deployment/grc-portal -n grc-prod
+```
+
+## Troubleshooting
+
+### Connection Issues
+
+#### "Could not connect to database" Error
+
+**Symptoms**: Flask pod logs show database connection errors
+
+**Troubleshooting Steps**:
+
+1. **Verify environment variables**:
+```bash
+# Standalone
+env | grep DB_
+
+# Docker
+docker exec grc-portal env | grep DB_
+
+# Kubernetes
+kubectl exec -it <pod> -n grc-prod -- env | grep DB_
+```
+
+2. **Test database connectivity directly**:
+```bash
+# Standalone/Docker
+psql postgresql://$DB_USER:$DB_PASS@$DB_HOST:$DB_PORT/$DB_NAME -c "SELECT 1;"
+
+# Kubernetes
+kubectl run -it --rm psql-test \
+  --image=postgres:16-alpine \
+  --restart=Never \
+  -- psql postgresql://grcuser:grcpassword@postgres:5432/grcdb -c "SELECT 1;"
+```
+
+3. **Check database status**:
+```bash
+# Kubernetes
+kubectl get pod postgres-0 -n grc-prod
+kubectl logs postgres-0 -n grc-prod | tail -20
+```
+
+4. **Verify credentials are correct**:
+```bash
+# Kubernetes
+kubectl get secret postgres-credentials -n grc-prod -o jsonpath='{.data.password}' | base64 -d
+```
+
+### CSV Upload Failures
+
+#### "Invalid CSV Format" Error
+
+**Troubleshooting**:
+1. Check CSV header matches required fields
+2. Verify field values are properly quoted
+3. Check for correct delimiter (comma, not tab or semicolon)
+4. Validate encoding is UTF-8
+
+**Debug**:
+```bash
+# Check first 5 lines of CSV
+head -5 your-file.csv
+
+# Verify delimiter
+file your-file.csv
+
+# Check for special characters
+hexdump -C your-file.csv | head -20
+```
+
+#### "Foreign Key Constraint Failed" Error
+
+**Symptoms**: CSV upload fails with foreign key error
+
+**Causes**:
+- `env_id` in risks or customers doesn't exist in environments table
+- `reports_to` value in team members doesn't match an existing name
+
+**Solution**:
+1. Import environments first, then risks and customers
+2. Verify env_id values exist: 
+```sql
+SELECT env_id FROM environments;
+```
+
+### Query Performance Issues
+
+#### Slow Query Diagnosis
+
+```bash
+# Enable query logging (queries > 1 second)
+kubectl exec postgres-0 -n grc-prod -- psql -U grcuser -d grcdb \
+  -c "ALTER SYSTEM SET log_min_duration_statement = 1000; SELECT pg_reload_conf();"
+
+# Check slow logs
+kubectl logs postgres-0 -n grc-prod | grep "duration:"
+
+# Disable after debugging
+kubectl exec postgres-0 -n grc-prod -- psql -U grcuser -d grcdb \
+  -c "ALTER SYSTEM SET log_min_duration_statement = -1; SELECT pg_reload_conf();"
+```
+
+#### Identify Missing Indexes
+
+```bash
+# Query to find potentially missing indexes
+SELECT schemaname, tablename, indexname, idx_scan
+FROM pg_stat_user_indexes
+WHERE idx_scan = 0
+ORDER BY pg_relation_size(relname) DESC;
+```
+
+### Backup and Recovery Issues
+
+#### "pg_dump: server version mismatch" Error
+
+**Solution**: Use matching PostgreSQL client version
+```bash
+# Find PostgreSQL version
+kubectl exec postgres-0 -n grc-prod -- postgres --version
+
+# Use Docker image with matching version for backup
+docker run --rm -v /path/to/backups:/backups postgres:16-alpine \
+  pg_dump -h <host> -U grcuser grcdb > backup.sql
+```
+
+#### Restore Fails with "Database is being accessed"
+
+**Solution**: Terminate other connections
+```bash
+kubectl exec postgres-0 -n grc-prod -- psql -U grcuser -d grcdb \
+  -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'grcdb' AND pid <> pg_backend_pid();"
+
+# Then restore
+kubectl exec -i postgres-0 -n grc-prod -- \
+  psql -U grcuser grcdb < backup.sql
+```
+
+### Data Integrity Issues
+
+#### Orphaned Foreign Key Records
+
+**Find orphaned risks**:
+```sql
+SELECT r.* FROM risks r 
+WHERE r.env_id NOT IN (SELECT env_id FROM environments);
+```
+
+**Clean up orphaned records**:
+```sql
+DELETE FROM risks WHERE env_id NOT IN (SELECT env_id FROM environments);
+DELETE FROM customers WHERE env_id NOT IN (SELECT env_id FROM environments);
+```
+
+#### Duplicate Records
+
+**Find duplicates**:
+```sql
+SELECT env_id, COUNT(*) FROM environments GROUP BY env_id HAVING COUNT(*) > 1;
+SELECT customer_id, COUNT(*) FROM customers GROUP BY customer_id HAVING COUNT(*) > 1;
+```
+
+**Remove duplicates** (keep oldest):
+```sql
+DELETE FROM environments WHERE id NOT IN 
+  (SELECT MIN(id) FROM environments GROUP BY env_id);
 ```
 
 ## References

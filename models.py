@@ -44,6 +44,26 @@ class Risk(db.Model):
     description = db.Column(db.Text)
     affected_resources = db.Column(db.Text)
     recommendation = db.Column(db.Text)
+    
+    # New fields for comprehensive risk management
+    risk_source = db.Column(db.String(255))
+    risk_to = db.Column(db.String(255))
+    risk_category = db.Column(db.String(100))
+    service_application = db.Column(db.Text)
+    organization_unit = db.Column(db.String(255))
+    impact_rating = db.Column(db.String(50))
+    likelihood_rating = db.Column(db.String(50))
+    inherent_rating = db.Column(db.String(50))
+    risk_owner = db.Column(db.String(255))
+    treatment_mitigation_plan = db.Column(db.Text)
+    treatment_owner = db.Column(db.String(255))
+    risk_mitigation_strategy = db.Column(db.String(50))
+    risk_identified_date = db.Column(db.Date)
+    risk_mitigated_date = db.Column(db.Date)
+    mitigation_status = db.Column(db.String(100))
+    residual_risk = db.Column(db.String(50))
+    jira_ticket = db.Column(db.String(100))
+    
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -57,6 +77,23 @@ class Risk(db.Model):
             'description': self.description,
             'affected_resources': self.affected_resources.split(',') if self.affected_resources else [],
             'recommendation': self.recommendation,
+            'risk_source': self.risk_source,
+            'risk_to': self.risk_to,
+            'risk_category': self.risk_category,
+            'service_application': self.service_application,
+            'organization_unit': self.organization_unit,
+            'impact_rating': self.impact_rating,
+            'likelihood_rating': self.likelihood_rating,
+            'inherent_rating': self.inherent_rating,
+            'risk_owner': self.risk_owner,
+            'treatment_mitigation_plan': self.treatment_mitigation_plan,
+            'treatment_owner': self.treatment_owner,
+            'risk_mitigation_strategy': self.risk_mitigation_strategy,
+            'risk_identified_date': self.risk_identified_date.isoformat() if self.risk_identified_date else None,
+            'risk_mitigated_date': self.risk_mitigated_date.isoformat() if self.risk_mitigated_date else None,
+            'mitigation_status': self.mitigation_status,
+            'residual_risk': self.residual_risk,
+            'jira_ticket': self.jira_ticket,
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat(),
         }

@@ -268,6 +268,31 @@
             margin: 0;
         }
 
+        .view-header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-add {
+            padding: 0.5rem 1.25rem;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 0.25rem;
+        }
+
+        .btn-add:hover { background: var(--accent-dim); }
+
+        .add-form-panel { margin-bottom: 1.5rem; }
+
         /* Stat Strip */
         .stat-strip {
             display: grid;
@@ -484,6 +509,134 @@
             background: var(--bg);
         }
 
+        .org-chart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            width: 100%;
+            overflow-x: auto;
+            gap: 60px;
+        }
+
+        .org-multiple-roots {
+            display: flex;
+            gap: 80px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .org-tree-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .org-node-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 0;
+        }
+
+        .org-node-wrapper.root-node {
+            margin-bottom: 0;
+        }
+
+        .org-node {
+            position: relative;
+            text-align: center;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .org-node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(232, 163, 61, 0.25);
+        }
+
+        .org-children {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 0;
+            padding-top: 20px;
+        }
+
+        .org-children.org-single-child {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 0;
+        }
+
+        .org-children.org-single-child .org-children-container {
+            display: none;
+        }
+
+        .org-children::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: #FFC107;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .org-children.org-single-child::before {
+            height: 20px;
+        }
+
+        .org-connector-line {
+            width: 4px;
+            height: 20px;
+            background: #FFC107;
+            margin: 0;
+            display: none;
+        }
+
+        .org-children-container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .org-children-container::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 12%;
+            right: 12%;
+            height: 4px;
+            background: #FFC107;
+            z-index: 9;
+        }
+
+        .org-child {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .org-branch-connector {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: #FFC107;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
         .org-tree {
             display: flex;
             flex-direction: column;
@@ -512,78 +665,7 @@
             left: 50%;
             width: 4px;
             height: 3rem;
-            background: var(--accent);
-            transform: translateX(-50%);
-        }
-
-        .org-node {
-            position: relative;
-            background: var(--bg-panel);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 1.25rem;
-            min-width: 200px;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .org-node:hover {
-            background: var(--bg-panel-raised);
-            border-color: var(--accent);
-            box-shadow: 0 0 12px rgba(232, 163, 61, 0.15);
-        }
-
-        .org-node-name {
-            font-weight: 600;
-            font-size: 0.95rem;
-            color: var(--text);
-            margin-bottom: 0.5rem;
-        }
-
-        .org-node-role {
-            font-size: 0.85rem;
-            color: var(--text-dim);
-            margin-bottom: 0.5rem;
-        }
-
-        .org-node-email {
-            font-size: 0.75rem;
-            color: var(--accent);
-            font-family: var(--mono);
-            word-break: break-all;
-        }
-
-        .org-node-children {
-            display: flex;
-            gap: 1.5rem;
-            justify-content: center;
-            margin-top: 2rem;
-            position: relative;
-        }
-
-        .org-node-children::before {
-            content: '';
-            position: absolute;
-            top: -1rem;
-            left: 22%;
-            right: 22%;
-            height: 1rem;
-            background: linear-gradient(to bottom, var(--accent) 4px, transparent 4px);
-            background-size: 100% 1rem;
-        }
-
-        .org-child-wrapper {
-            position: relative;
-        }
-
-        .org-child-wrapper::before {
-            content: '';
-            position: absolute;
-            top: -1rem;
-            left: 50%;
-            width: 4px;
-            height: 1rem;
-            background: var(--accent);
+            background: #FFC107;
             transform: translateX(-50%);
         }
 
@@ -616,8 +698,8 @@
         </a>
         <div class="topbar-links">
             <a href="#" onclick="switchView('overview', event)">dashboard</a>
-            <a href="#" onclick="switchView('environments', event)">environments</a>
-            <a href="#" onclick="switchView('risks', event)">risks</a>
+            <a href="#" onclick="switchView('environments', event)">vendors</a>
+            <a href="#" onclick="switchView('risks', event)">enterprise risks</a>
         </div>
     </nav>
 
@@ -636,37 +718,25 @@
 
                 <button class="nav-item nav-section-toggle active" onclick="toggleSection(event, 'environments-list')">
                     <span class="icon">🌐</span>
-                    <span>ENVIRONMENTS</span>
+                    <span>VENDORS</span>
                     <span class="toggle-arrow">▼</span>
                 </button>
                 <div id="environments-list" class="nav-subsection active" style="max-height: 500px;" data-env-list>
                     <button class="nav-item nav-subitem active" data-view="environments" onclick="switchView('environments', event)">
                         <span class="icon">📋</span>
-                        <span>All Environments</span>
+                        <span>All Vendors</span>
                     </button>
                 </div>
 
                 <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'risks-list')">
                     <span class="icon">⚠️</span>
-                    <span>RISKS</span>
+                    <span>ENTERPRISE RISKS</span>
                     <span class="toggle-arrow">▼</span>
                 </button>
                 <div id="risks-list" class="nav-subsection">
                     <button class="nav-item nav-subitem" data-view="risks" onclick="switchView('risks', event)">
                         <span class="icon">📊</span>
                         <span>Risk Overview</span>
-                    </button>
-                </div>
-
-                <button class="nav-item nav-section-toggle" onclick="toggleSection(event, 'customers-list')">
-                    <span class="icon">👥</span>
-                    <span>CUSTOMERS</span>
-                    <span class="toggle-arrow">▼</span>
-                </button>
-                <div id="customers-list" class="nav-subsection">
-                    <button class="nav-item nav-subitem" data-view="customers" onclick="switchView('customers', event)">
-                        <span class="icon">🏢</span>
-                        <span>All Customers</span>
                     </button>
                 </div>
 
@@ -694,7 +764,7 @@
             <div id="view-overview" class="view-panel active">
                 <div class="view-header">
                     <h1>Overall Summary</h1>
-                    <p class="view-subtitle">Combined metrics across all environments, vendors, and risks</p>
+                    <p class="view-subtitle">Combined metrics across all vendors and enterprise risks</p>
                 </div>
 
                 <div class="stat-strip" id="summary-stats">
@@ -702,18 +772,60 @@
                 </div>
 
                 <div class="panel">
-                    <div class="section-title">Environments</div>
+                    <div class="section-title">Vendors</div>
                     <div id="overview-envs" class="env-grid">
                         <div class="loading"><div class="spinner"></div></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Environments Panel -->
+            <!-- Vendors Panel -->
             <div id="view-environments" class="view-panel">
-                <div class="view-header">
-                    <h1>Environments</h1>
-                    <p class="view-subtitle">All configured environments and their status</p>
+                <div class="view-header-row">
+                    <div>
+                        <h1 id="vendor-header-title">Vendors</h1>
+                        <p class="view-subtitle" id="vendor-header-subtitle">All configured vendors and their status</p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-add" onclick="toggleAddForm('vendor')">+ Add Vendor</button>
+                        <button class="btn-add" style="background: #4a9eff;" onclick="showCsvFormatHelp('customers')">📊 CSV Format</button>
+                        <button class="btn-add" style="background: #4a9eff;" onclick="document.getElementById('vendor-csv-input').click()">📁 Upload CSV</button>
+                        <input type="file" id="vendor-csv-input" accept=".csv" style="display: none;" onchange="handleCsvUpload(event, 'customers')">
+                    </div>
+                </div>
+
+                <div id="env-filter-info" style="display:none; margin-bottom: 1rem; padding: 1rem; background: var(--bg-panel); border-left: 4px solid var(--accent); border-radius: 4px;">
+                    <strong>Filtered by Environment:</strong> <span id="env-filter-name" style="color: var(--accent); font-weight: 600;"></span>
+                    <button onclick="switchView('environments', event)" style="float: right; padding: 0.25rem 0.75rem; background: var(--accent); color: var(--bg); border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">View All Vendors</button>
+                </div>
+
+                <div id="add-form-vendor" class="add-form-panel" style="display:none;">
+                    <div class="panel">
+                        <h3 style="margin-bottom: 1.5rem;">Add Vendor</h3>
+                        <form id="add-vendor-form" style="display: grid; gap: 1rem; margin-bottom: 0.5rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="vendor-id" placeholder="Vendor ID (e.g., VEND-1001)" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="vendor-name" placeholder="Vendor Name" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="vendor-env" placeholder="Environment ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="vendor-tier" placeholder="Tier" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="vendor-bu" placeholder="Business Unit" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="vendor-contact" placeholder="Contact Name" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="email" id="vendor-email" placeholder="Contact Email" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <select id="vendor-status" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="pending">Pending</option>
+                                </select>
+                            </div>
+                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Submit</button>
+                        </form>
+                    </div>
                 </div>
 
                 <div id="environments-content">
@@ -721,11 +833,84 @@
                 </div>
             </div>
 
-            <!-- Risks Panel -->
+            <!-- Enterprise Risks Panel -->
             <div id="view-risks" class="view-panel">
-                <div class="view-header">
-                    <h1>Risks</h1>
-                    <p class="view-subtitle">Security risks across all environments</p>
+                <div class="view-header-row">
+                    <div>
+                        <h1>Enterprise Risks</h1>
+                        <p class="view-subtitle">Security risks across all vendors</p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-add" onclick="toggleAddForm('risk')">+ Add Risk</button>
+                        <button class="btn-add" style="background: #4a9eff;" onclick="showCsvFormatHelp('risks')">📊 CSV Format</button>
+                        <button class="btn-add" style="background: #4a9eff;" onclick="document.getElementById('risk-csv-input').click()">📁 Upload CSV</button>
+                        <input type="file" id="risk-csv-input" accept=".csv" style="display: none;" onchange="handleCsvUpload(event, 'risks')">
+                    </div>
+                </div>
+
+                <div id="add-form-risk" class="add-form-panel" style="display:none;">
+                    <div class="panel">
+                        <h3 style="margin-bottom: 1.5rem;">Add Risk</h3>
+                        <form id="add-risk-form" style="display: grid; gap: 1rem; margin-bottom: 0.5rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="risk-id" placeholder="Risk ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="risk-env" placeholder="Environment ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <input type="text" id="risk-title" placeholder="Risk Title" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="risk-source" placeholder="Risk Source" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="risk-to" placeholder="Risk To" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="risk-category" placeholder="Risk Category" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="risk-org-unit" placeholder="Organization Unit Name" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <textarea id="risk-desc" placeholder="Risk Description" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
+                            <textarea id="risk-service" placeholder="Affected Resource (Service / Application)" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <select id="risk-impact" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                    <option value="">Impact Rating</option>
+                                    <option value="CATASTROPHIC">CATASTROPHIC</option>
+                                    <option value="MAJOR">MAJOR</option>
+                                    <option value="MODERATE">MODERATE</option>
+                                    <option value="MINOR">MINOR</option>
+                                    <option value="INSIGNIFICANT">INSIGNIFICANT</option>
+                                </select>
+                                <select id="risk-likelihood" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                    <option value="">Likelihood Rating</option>
+                                    <option value="CERTAIN">CERTAIN</option>
+                                    <option value="LIKELY">LIKELY</option>
+                                    <option value="POSSIBLE">POSSIBLE</option>
+                                    <option value="UNLIKELY">UNLIKELY</option>
+                                    <option value="RARE">RARE</option>
+                                </select>
+                            </div>
+                            <input type="text" id="risk-inherent" placeholder="Inherent Rating" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="risk-owner" placeholder="Risk Owner" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="risk-treatment-owner" placeholder="Treatment Owner Name" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <textarea id="risk-mitigation-plan" placeholder="Treatment / Mitigation Plan" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
+                            <select id="risk-mitigation-strategy" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <option value="">Risk Mitigation Strategy / Measures</option>
+                                <option value="TREAT">TREAT</option>
+                                <option value="ACCEPT">ACCEPT</option>
+                                <option value="TRANSFER">TRANSFER</option>
+                                <option value="AVOID">AVOID</option>
+                            </select>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="date" id="risk-identified-date" placeholder="Risk Identified Date" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="date" id="risk-mitigated-date" placeholder="Risk Mitigated Date" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="risk-mitigation-status" placeholder="Mitigation Status (Action Taken)" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="risk-residual" placeholder="Residual Risk" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <input type="text" id="risk-jira" placeholder="JIRA Ticket" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            <textarea id="risk-rec" placeholder="Recommendation" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
+                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Risk</button>
+                        </form>
+                    </div>
                 </div>
 
                 <div id="risks-content">
@@ -733,23 +918,40 @@
                 </div>
             </div>
 
-            <!-- Customers Panel -->
-            <div id="view-customers" class="view-panel">
-                <div class="view-header">
-                    <h1>Customers</h1>
-                    <p class="view-subtitle">All registered vendors and customers</p>
-                </div>
-
-                <div id="customers-content">
-                    <div class="loading"><div class="spinner"></div></div>
-                </div>
-            </div>
-
             <!-- Security Team Panel -->
             <div id="view-security" class="view-panel">
-                <div class="view-header">
-                    <h1>Security Team</h1>
-                    <p class="view-subtitle">Security team members and their responsibilities</p>
+                <div class="view-header-row">
+                    <div>
+                        <h1>Security Team</h1>
+                        <p class="view-subtitle">Security team members and their responsibilities</p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-add" onclick="toggleAddForm('member')">+ Add Member</button>
+                        <button class="btn-add" style="background: #4a9eff;" onclick="showCsvFormatHelp('team-members')">📊 CSV Format</button>
+                        <button class="btn-add" style="background: #4a9eff;" onclick="document.getElementById('member-csv-input').click()">📁 Upload CSV</button>
+                        <input type="file" id="member-csv-input" accept=".csv" style="display: none;" onchange="handleCsvUpload(event, 'team-members')">
+                    </div>
+                </div>
+
+                <div id="add-form-member" class="add-form-panel" style="display:none;">
+                    <div class="panel">
+                        <h3 style="margin-bottom: 1.5rem;">Add Team Member</h3>
+                        <form id="add-member-form" style="display: grid; gap: 1rem; margin-bottom: 0.5rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="member-id" placeholder="Member ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="member-name" placeholder="Name" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="member-role" placeholder="Role" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="email" id="member-email" placeholder="Email" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="text" id="member-dept" placeholder="Department" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                                <input type="text" id="member-reports" placeholder="Reports To" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                            </div>
+                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Member</button>
+                        </form>
+                    </div>
                 </div>
 
                 <div id="security-content">
@@ -793,15 +995,24 @@
             document.querySelectorAll('[data-view]').forEach(el => el.classList.remove('active'));
             
             currentView = view;
-            document.getElementById(`view-${view}`).classList.add('active');
-            document.querySelectorAll(`[data-view="${view}"]`).forEach(el => el.classList.add('active'));
-
-            if (view === 'overview') loadOverview();
-            else if (view === 'environments') loadEnvironmentsList();
-            else if (view === 'risks') loadRisksList();
-            else if (view === 'customers') loadCustomersList();
-            else if (view === 'security') loadSecurityTeam();
-            else if (view === 'orgchart') loadOrgChart();
+            
+            // Handle environment-specific views (env-001, env-002, etc.)
+            if (view.startsWith('env-')) {
+                const envPanel = document.getElementById('view-environments');
+                if (envPanel) envPanel.classList.add('active');
+                document.querySelectorAll(`[data-view="${view}"]`).forEach(el => el.classList.add('active'));
+                loadEnvironmentVendors(view);
+            } else {
+                const viewPanel = document.getElementById(`view-${view}`);
+                if (viewPanel) viewPanel.classList.add('active');
+                document.querySelectorAll(`[data-view="${view}"]`).forEach(el => el.classList.add('active'));
+                
+                if (view === 'overview') loadOverview();
+                else if (view === 'environments') loadEnvironmentsList();
+                else if (view === 'risks') loadRisksList();
+                else if (view === 'security') loadSecurityTeam();
+                else if (view === 'orgchart') loadOrgChart();
+            }
         }
 
         // Load overview dashboard
@@ -816,7 +1027,7 @@
                         <div class="stat-value">${data.total_environments || 0}</div>
                     </div>
                     <div class="stat-cell">
-                        <div class="stat-label">Total Risks</div>
+                        <div class="stat-label">Total Enterprise Risks</div>
                         <div class="stat-value stat-danger">${data.total_risks || 0}</div>
                     </div>
                     <div class="stat-cell">
@@ -824,7 +1035,7 @@
                         <div class="stat-value stat-danger">${data.high_risks || 0}</div>
                     </div>
                     <div class="stat-cell">
-                        <div class="stat-label">Customers</div>
+                        <div class="stat-label">Vendors</div>
                         <div class="stat-value">${data.total_customers || 0}</div>
                     </div>
                 `;
@@ -839,7 +1050,7 @@
                 const environments = await response.json();
 
                 if (environments.length === 0) {
-                    document.getElementById('overview-envs').innerHTML = '<div class="empty-state">No environments found</div>';
+                    document.getElementById('overview-envs').innerHTML = '<div class="empty-state">No vendors found</div>';
                     return;
                 }
 
@@ -849,8 +1060,8 @@
                         <div class="env-card" onclick="switchView('env-${env.env_id}', event)">
                             <div class="env-card-top">
                                 <div>
-                                    <div class="env-name">${env.name}</div>
-                                    <div class="env-id">${env.env_id}</div>
+                                    <div class="env-name">${env.env_id}</div>
+                                    <div class="env-id">${env.name}</div>
                                 </div>
                                 <span class="badge-status badge-${env.status}">${env.status}</span>
                             </div>
@@ -858,7 +1069,7 @@
                                 Region: ${env.region || '—'} · Cluster: ${env.cluster || '—'}
                             </div>
                             <div class="env-meta">
-                                Scope: ${(env.compliance_scope || []).join(', ') || '—'}
+                                Scope: ${env.compliance_scope || '—'}
                             </div>
                         </div>
                     `;
@@ -869,7 +1080,7 @@
                 populateEnvironmentsSidebar(environments);
             } catch (error) {
                 console.error('Error loading environments:', error);
-                document.getElementById('overview-envs').innerHTML = '<div class="empty-state">Failed to load environments</div>';
+                document.getElementById('overview-envs').innerHTML = '<div class="empty-state">Failed to load vendors</div>';
             }
         }
 
@@ -878,20 +1089,20 @@
             const envList = document.getElementById('environments-list');
             if (!envList) return;
 
-            // Keep the "All Environments" button
+            // Keep the "All Vendors" button
             let html = `
                 <button class="nav-item nav-subitem" data-view="environments" onclick="switchView('environments', event)">
                     <span class="icon">📋</span>
-                    <span>All Environments</span>
+                    <span>All Vendors</span>
                 </button>
             `;
 
-            // Add individual environment buttons
+            // Add individual environment buttons (showing env_id, not name)
             environments.forEach(env => {
                 html += `
-                    <button class="nav-item nav-subitem" data-view="env-${env.env_id}" onclick="switchView('env-${env.env_id}', event)" title="${env.name}">
+                    <button class="nav-item nav-subitem" data-view="env-${env.env_id}" onclick="switchView('${env.env_id}', event)" title="${env.name}">
                         <span class="icon">•</span>
-                        <span class="nav-label">${env.name}</span>
+                        <span class="nav-label">${env.env_id}</span>
                         ${env.status === 'active' ? '<span class="status-dot active"></span>' : ''}
                     </button>
                 `;
@@ -903,32 +1114,90 @@
         // Load environments list
         async function loadEnvironmentsList() {
             try {
+                const response = await fetch(`${API_BASE_URL}/api/customers`);
+                const vendors = await response.json();
+                renderVendorsTable(vendors, null);
+            } catch (error) {
+                console.error('Error loading vendors:', error);
+                document.getElementById('environments-content').innerHTML = '<div class="empty-state">Failed to load vendors</div>';
+            }
+        }
+
+        // Load vendors for a specific environment
+        async function loadEnvironmentVendors(envId) {
+            try {
+                // Update header to show filtered view
+                document.getElementById('vendor-header-title').textContent = `Vendors - ${envId}`;
+                document.getElementById('vendor-header-subtitle').textContent = `Vendors in ${envId}`;
+                document.getElementById('env-filter-info').style.display = 'block';
+                document.getElementById('env-filter-name').textContent = envId;
+
+                const response = await fetch(`${API_BASE_URL}/api/customers?env_id=${envId}`);
+                const vendors = await response.json();
+                renderVendorsTable(vendors, envId);
+            } catch (error) {
+                console.error('Error loading vendors:', error);
+                document.getElementById('environments-content').innerHTML = '<div class="empty-state">Failed to load vendors</div>';
+            }
+        }
+
+        // Render vendors table with optional environment filter display
+        async function renderVendorsTable(vendors, envIdFilter) {
+            // Reset header when viewing all vendors
+            if (!envIdFilter) {
+                document.getElementById('vendor-header-title').textContent = 'Vendors';
+                document.getElementById('vendor-header-subtitle').textContent = 'All configured vendors and their status';
+                document.getElementById('env-filter-info').style.display = 'none';
+            }
+
+            if (vendors.length === 0) {
+                document.getElementById('environments-content').innerHTML = '<div class="empty-state">No vendors found</div>';
+                return;
+            }
+
+            // Fetch environments to map env_id to environment type
+            let envMap = {};
+            try {
                 const response = await fetch(`${API_BASE_URL}/api/environments`);
                 const environments = await response.json();
-
-                if (environments.length === 0) {
-                    document.getElementById('environments-content').innerHTML = '<div class="empty-state">No environments found</div>';
-                    return;
-                }
-
-                let html = '<div class="panel"><table class="data-table"><thead><tr><th>Environment ID</th><th>Name</th><th>Region</th><th>Cluster</th><th>Status</th><th>Compliance Scope</th></tr></thead><tbody>';
                 environments.forEach(env => {
-                    html += `
-                        <tr>
-                            <td class="cell-mono">${env.env_id}</td>
-                            <td class="cell-name">${env.name}</td>
-                            <td>${env.region || '—'}</td>
-                            <td class="cell-mono">${env.cluster || '—'}</td>
-                            <td><span class="badge-status badge-${env.status}">${env.status}</span></td>
-                            <td>${(env.compliance_scope || []).join(', ') || '—'}</td>
-                        </tr>
-                    `;
+                    envMap[env.env_id] = env.name;
                 });
-                html += '</tbody></table></div>';
-                document.getElementById('environments-content').innerHTML = html;
             } catch (error) {
-                console.error('Error loading environments:', error);
-                document.getElementById('environments-content').innerHTML = '<div class="empty-state">Failed to load environments</div>';
+                console.error('Error fetching environments:', error);
+            }
+
+            let html = '<div class="panel"><table class="data-table"><thead><tr><th>Vendor ID</th><th>Vendor Name</th><th>Environment Name</th><th>Environment Type</th><th>Tier</th><th>Business Unit</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+            vendors.forEach(v => {
+                html += `
+                    <tr>
+                        <td class="cell-mono">${v.customer_id}</td>
+                        <td class="cell-name">${v.name}</td>
+                        <td class="cell-mono"><a href="#" onclick="switchView('env-${v.env_id}', event)" style="color: var(--accent); text-decoration: none; cursor: pointer;">${v.env_id}</a></td>
+                        <td>${envMap[v.env_id] || '—'}</td>
+                        <td>${v.tier || '—'}</td>
+                        <td>${v.business_unit || '—'}</td>
+                        <td>${v.contact_name || '—'}</td>
+                        <td><span class="badge-status badge-${v.status || 'active'}">${v.status || 'active'}</span></td>
+                        <td><button onclick="deleteVendor('${v.customer_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">Delete</button></td>
+                    </tr>
+                `;
+            });
+            html += '</tbody></table></div>';
+            document.getElementById('environments-content').innerHTML = html;
+        }
+
+        async function deleteVendor(vendorId) {
+            if (!confirm('Are you sure you want to delete this vendor?')) return;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/customers/${vendorId}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadEnvironmentsList();
+                } else {
+                    alert('Error deleting vendor');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
             }
         }
 
@@ -938,200 +1207,57 @@
                 const response = await fetch(`${API_BASE_URL}/api/risks`);
                 const risks = await response.json();
 
-                let html = `
-                    <div class="panel">
-                        <h3 style="margin-bottom: 1.5rem;">Add Risk</h3>
-                        <form id="add-risk-form" style="display: grid; gap: 1rem; margin-bottom: 2rem;">
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <input type="text" id="risk-id" placeholder="Risk ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                <input type="text" id="risk-env" placeholder="Environment ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <input type="text" id="risk-title" placeholder="Title" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <select id="risk-severity" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                    <option value="">Select Severity</option>
-                                    <option value="low">Low</option>
-                                    <option value="medium">Medium</option>
-                                    <option value="high">High</option>
-                                </select>
-                                <input type="text" id="risk-resources" placeholder="Affected Resources (comma-separated)" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <textarea id="risk-desc" placeholder="Description" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
-                            <textarea id="risk-rec" placeholder="Recommendation" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; resize: vertical; min-height: 60px;"></textarea>
-                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Risk</button>
-                        </form>
-                    </div>
-                `;
-
                 if (risks.length === 0) {
-                    html += '<div class="empty-state">No risks found</div>';
-                } else {
-                    html += '<div class="panel"><table class="data-table"><thead><tr><th>Risk ID</th><th>Environment</th><th>Title</th><th>Severity</th><th>Description</th><th>Recommendation</th><th>Action</th></tr></thead><tbody>';
-                    risks.forEach(risk => {
-                        html += `
-                            <tr>
-                                <td class="cell-mono">${risk.risk_id}</td>
-                                <td class="cell-mono">${risk.env_id}</td>
-                                <td class="cell-name">${risk.title}</td>
-                                <td><span class="badge-status" style="color: var(--${risk.severity === 'high' ? 'danger' : risk.severity === 'medium' ? 'warn' : 'ok'})">${risk.severity}</span></td>
-                                <td>${risk.description ? risk.description.substring(0, 60) + '...' : '—'}</td>
-                                <td>${risk.recommendation ? risk.recommendation.substring(0, 60) + '...' : '—'}</td>
-                                <td><button onclick="deleteRisk('${risk.risk_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">Delete</button></td>
-                            </tr>
-                        `;
-                    });
-                    html += '</tbody></table></div>';
+                    document.getElementById('risks-content').innerHTML = '<div class="empty-state">No enterprise risks found</div>';
+                    return;
                 }
 
-                document.getElementById('risks-content').innerHTML = html;
-
-                // Attach form handler
-                document.getElementById('add-risk-form').addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const newRisk = {
-                        risk_id: document.getElementById('risk-id').value,
-                        env_id: document.getElementById('risk-env').value,
-                        title: document.getElementById('risk-title').value,
-                        severity: document.getElementById('risk-severity').value,
-                        description: document.getElementById('risk-desc').value,
-                        affected_resources: document.getElementById('risk-resources').value.split(',').map(r => r.trim()).filter(r => r),
-                        recommendation: document.getElementById('risk-rec').value
-                    };
-
-                    try {
-                        const response = await fetch(`${API_BASE_URL}/api/risks`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(newRisk)
-                        });
-                        if (response.ok) {
-                            loadRisksList();
-                        } else {
-                            alert('Error adding risk');
+                let html = '<div class="panel" style="overflow-x: auto;"><table class="data-table" style="min-width: 100%;"><thead><tr><th>Risk ID</th><th>Title</th><th>Environment</th><th>Risk Source</th><th>Risk To</th><th>Category</th><th>Description</th><th>Affected Resource</th><th>Organization Unit</th><th>Impact Rating</th><th>Likelihood Rating</th><th>Inherent Rating</th><th>Risk Owner</th><th>Mitigation Plan</th><th>Treatment Owner</th><th>Mitigation Strategy</th><th>Identified Date</th><th>Mitigated Date</th><th>Mitigation Status</th><th>Residual Risk</th><th>JIRA Ticket</th><th>Severity</th><th>Recommendation</th><th>Action</th></tr></thead><tbody>';
+                risks.forEach(risk => {
+                    const formatDate = (dateStr) => {
+                        if (!dateStr) return '—';
+                        try {
+                            const date = new Date(dateStr);
+                            return date.toISOString().split('T')[0];
+                        } catch {
+                            return dateStr;
                         }
-                    } catch (error) {
-                        alert('Error: ' + error.message);
-                    }
+                    };
+                    
+                    html += `
+                        <tr>
+                            <td class="cell-mono" style="font-weight: bold;">${risk.risk_id || '—'}</td>
+                            <td class="cell-name" style="min-width: 150px;">${risk.title || '—'}</td>
+                            <td class="cell-mono">${risk.env_id || '—'}</td>
+                            <td>${risk.risk_source || '—'}</td>
+                            <td>${risk.risk_to || '—'}</td>
+                            <td>${risk.risk_category || '—'}</td>
+                            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${risk.description ? risk.description.substring(0, 60) + '...' : '—'}</td>
+                            <td>${risk.affected_resources || '—'}</td>
+                            <td>${risk.organization_unit || '—'}</td>
+                            <td><span class="badge-status" style="background: ${risk.impact_rating === 'CATASTROPHIC' ? '#d32f2f' : risk.impact_rating === 'MAJOR' ? '#f57c00' : risk.impact_rating === 'MODERATE' ? '#fbc02d' : risk.impact_rating === 'MINOR' ? '#7cb342' : '#c0ca33'}; color: white; padding: 0.25rem 0.5rem; border-radius: 3px; font-size: 0.85rem;">${risk.impact_rating || '—'}</span></td>
+                            <td><span class="badge-status" style="background: ${risk.likelihood_rating === 'CERTAIN' ? '#d32f2f' : risk.likelihood_rating === 'LIKELY' ? '#f57c00' : risk.likelihood_rating === 'POSSIBLE' ? '#fbc02d' : risk.likelihood_rating === 'UNLIKELY' ? '#7cb342' : '#c0ca33'}; color: white; padding: 0.25rem 0.5rem; border-radius: 3px; font-size: 0.85rem;">${risk.likelihood_rating || '—'}</span></td>
+                            <td>${risk.inherent_rating || '—'}</td>
+                            <td>${risk.risk_owner || '—'}</td>
+                            <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis;">${risk.treatment_mitigation_plan ? risk.treatment_mitigation_plan.substring(0, 40) + '...' : '—'}</td>
+                            <td>${risk.treatment_owner || '—'}</td>
+                            <td><span class="badge-status" style="background: ${risk.risk_mitigation_strategy === 'TREAT' ? '#1976d2' : risk.risk_mitigation_strategy === 'ACCEPT' ? '#388e3c' : risk.risk_mitigation_strategy === 'TRANSFER' ? '#f57c00' : risk.risk_mitigation_strategy === 'AVOID' ? '#d32f2f' : '#757575'}; color: white; padding: 0.25rem 0.5rem; border-radius: 3px; font-size: 0.85rem;">${risk.risk_mitigation_strategy || '—'}</span></td>
+                            <td>${formatDate(risk.risk_identified_date)}</td>
+                            <td>${formatDate(risk.risk_mitigated_date)}</td>
+                            <td>${risk.mitigation_status || '—'}</td>
+                            <td>${risk.residual_risk || '—'}</td>
+                            <td class="cell-mono">${risk.jira_ticket || '—'}</td>
+                            <td><span class="badge-status" style="color: var(--${risk.severity === 'HIGH' ? 'danger' : risk.severity === 'CRITICAL' ? 'danger' : risk.severity === 'MEDIUM' ? 'warn' : 'ok'})">${risk.severity || '—'}</span></td>
+                            <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis;">${risk.recommendation ? risk.recommendation.substring(0, 40) + '...' : '—'}</td>
+                            <td><button onclick="deleteRisk('${risk.risk_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem; white-space: nowrap;">Delete</button></td>
+                        </tr>
+                    `;
                 });
+                html += '</tbody></table></div>';
+                document.getElementById('risks-content').innerHTML = html;
             } catch (error) {
                 console.error('Error loading risks:', error);
-                document.getElementById('risks-content').innerHTML = '<div class="empty-state">Failed to load risks</div>';
-            }
-        }
-
-        // Delete risk
-        async function deleteRisk(riskId) {
-            if (!confirm('Are you sure you want to delete this risk?')) return;
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/risks/${riskId}`, { method: 'DELETE' });
-                if (response.ok) {
-                    loadRisksList();
-                } else {
-                    alert('Error deleting risk');
-                }
-            } catch (error) {
-                alert('Error: ' + error.message);
-            }
-        }
-
-        // Load customers list
-        async function loadCustomersList() {
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/customers`);
-                const customers = await response.json();
-
-                let html = `
-                    <div class="panel">
-                        <h3 style="margin-bottom: 1.5rem;">Add Customer</h3>
-                        <form id="add-customer-form" style="display: grid; gap: 1rem; margin-bottom: 2rem;">
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <input type="text" id="customer-id" placeholder="Customer ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                <input type="text" id="customer-name" placeholder="Name" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <input type="text" id="customer-env" placeholder="Environment ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                <input type="text" id="customer-tier" placeholder="Tier" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <input type="text" id="customer-bu" placeholder="Business Unit" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                <input type="text" id="customer-contact" placeholder="Contact Name" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <input type="email" id="customer-email" placeholder="Contact Email" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Customer</button>
-                        </form>
-                    </div>
-                `;
-
-                if (customers.length === 0) {
-                    html += '<div class="empty-state">No customers found</div>';
-                } else {
-                    html += '<div class="panel"><table class="data-table"><thead><tr><th>Customer ID</th><th>Name</th><th>Environment</th><th>Tier</th><th>Business Unit</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead><tbody>';
-                    customers.forEach(customer => {
-                        html += `
-                            <tr>
-                                <td class="cell-mono">${customer.customer_id}</td>
-                                <td class="cell-name">${customer.name}</td>
-                                <td class="cell-mono">${customer.env_id}</td>
-                                <td>${customer.tier || '—'}</td>
-                                <td>${customer.business_unit || '—'}</td>
-                                <td>${customer.contact_name || '—'}</td>
-                                <td><span class="badge-status badge-${customer.status}">${customer.status}</span></td>
-                                <td><button onclick="deleteCustomer('${customer.customer_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">Delete</button></td>
-                            </tr>
-                        `;
-                    });
-                    html += '</tbody></table></div>';
-                }
-
-                document.getElementById('customers-content').innerHTML = html;
-
-                // Attach form handler
-                document.getElementById('add-customer-form').addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const newCustomer = {
-                        customer_id: document.getElementById('customer-id').value,
-                        name: document.getElementById('customer-name').value,
-                        env_id: document.getElementById('customer-env').value,
-                        tier: document.getElementById('customer-tier').value,
-                        business_unit: document.getElementById('customer-bu').value,
-                        contact_name: document.getElementById('customer-contact').value,
-                        contact_email: document.getElementById('customer-email').value,
-                        status: 'active'
-                    };
-
-                    try {
-                        const response = await fetch(`${API_BASE_URL}/api/customers`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(newCustomer)
-                        });
-                        if (response.ok) {
-                            loadCustomersList();
-                        } else {
-                            alert('Error adding customer');
-                        }
-                    } catch (error) {
-                        alert('Error: ' + error.message);
-                    }
-                });
-            } catch (error) {
-                console.error('Error loading customers:', error);
-                document.getElementById('customers-content').innerHTML = '<div class="empty-state">Failed to load customers</div>';
-            }
-        }
-
-        // Delete customer
-        async function deleteCustomer(customerId) {
-            if (!confirm('Are you sure you want to delete this customer?')) return;
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/customers/${customerId}`, { method: 'DELETE' });
-                if (response.ok) {
-                    loadCustomersList();
-                } else {
-                    alert('Error deleting customer');
-                }
-            } catch (error) {
-                alert('Error: ' + error.message);
+                document.getElementById('risks-content').innerHTML = '<div class="empty-state">Failed to load enterprise risks</div>';
             }
         }
 
@@ -1146,37 +1272,15 @@
                     return;
                 }
 
-                let html = `
-                    <div class="panel">
-                        <h3 style="margin-bottom: 1.5rem;">Add Team Member</h3>
-                        <form id="add-member-form" style="display: grid; gap: 1rem; margin-bottom: 2rem;">
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <input type="text" id="member-id" placeholder="Member ID" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                <input type="text" id="member-name" placeholder="Name" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <input type="text" id="member-role" placeholder="Role" required style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                <input type="email" id="member-email" placeholder="Email" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                <input type="text" id="member-dept" placeholder="Department" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                                <input type="text" id="member-reports" placeholder="Reports To" style="padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
-                            </div>
-                            <button type="submit" style="padding: 0.75rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Add Member</button>
-                        </form>
-                    </div>
-
-                    <div class="panel"><table class="data-table"><thead><tr><th>Member ID</th><th>Name</th><th>Role</th><th>Email</th><th>Department</th><th>Reports To</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-                
+                let html = '<div class="panel"><table class="data-table"><thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Department</th><th>Reports To</th><th>Status</th><th>Action</th></tr></thead><tbody>';
                 team.forEach(member => {
                     html += `
                         <tr>
-                            <td class="cell-mono">${member.member_id || '—'}</td>
-                            <td class="cell-name">${member.name || '—'}</td>
-                            <td>${member.role || '—'}</td>
-                            <td>${member.email || '—'}</td>
-                            <td>${member.department || '—'}</td>
-                            <td>${member.reports_to || '—'}</td>
+                            <td class="cell-name">${member.name || '\u2014'}</td>
+                            <td>${member.role || '\u2014'}</td>
+                            <td>${member.email || '\u2014'}</td>
+                            <td>${member.department || '\u2014'}</td>
+                            <td>${member.reports_to || '\u2014'}</td>
                             <td><span class="badge-status badge-${member.status || 'active'}">${member.status || 'active'}</span></td>
                             <td><button onclick="deleteMember('${member.member_id}')" style="padding: 0.25rem 0.75rem; background: var(--danger); color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.85rem;">Delete</button></td>
                         </tr>
@@ -1184,41 +1288,11 @@
                 });
                 html += '</tbody></table></div>';
                 document.getElementById('security-content').innerHTML = html;
-
-                // Attach form handler
-                document.getElementById('add-member-form').addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const newMember = {
-                        member_id: document.getElementById('member-id').value,
-                        name: document.getElementById('member-name').value,
-                        role: document.getElementById('member-role').value,
-                        email: document.getElementById('member-email').value,
-                        department: document.getElementById('member-dept').value,
-                        reports_to: document.getElementById('member-reports').value,
-                        status: 'active'
-                    };
-
-                    try {
-                        const response = await fetch(`${API_BASE_URL}/api/team-members`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(newMember)
-                        });
-                        if (response.ok) {
-                            loadSecurityTeam();
-                        } else {
-                            alert('Error adding team member');
-                        }
-                    } catch (error) {
-                        alert('Error: ' + error.message);
-                    }
-                });
             } catch (error) {
                 console.error('Error loading security team:', error);
                 document.getElementById('security-content').innerHTML = '<div class="empty-state">No security team data available</div>';
             }
         }
-
         // Delete team member
         async function deleteMember(memberId) {
             if (!confirm('Are you sure you want to delete this team member?')) return;
@@ -1240,51 +1314,337 @@
                 const response = await fetch(`${API_BASE_URL}/api/org-chart`);
                 const data = await response.json();
 
-                if (!data || Object.keys(data).length === 0) {
-                    document.getElementById('orgchart-content').innerHTML = '<div class="empty-state">No org chart data found</div>';
+                if (!data || data.total_members === 0 || !data.roots) {
+                    document.getElementById('orgchart-content').innerHTML = '<div class="empty-state">No organization chart data found. Add team members to build the org chart.</div>';
                     return;
                 }
 
-                // Function to render org chart recursively
-                function renderOrgNode(person, children = []) {
+                // Function to render org node with proper tree structure
+                function renderOrgNode(person, children = [], isRoot = false) {
+                    // Amber theme for all nodes with Indigo borders
+                    const statusColor = '#5C6BC0';
+                    const backgroundColor = '#1a1a1a';
+                    
                     let html = `
-                        <div class="org-node">
-                            <div class="org-node-name">${person.name}</div>
-                            <div class="org-node-role">${person.role}</div>
-                            <div class="org-node-email">${person.email}</div>
-                        </div>
-                    `;
+                        <div class="org-node-wrapper ${isRoot ? 'root-node' : ''}">
+                            <div class="org-node" style="border: 3px solid ${statusColor}; background: ${backgroundColor}; border-radius: 8px; padding: 12px; min-width: 200px;">
+                                <div class="org-node-name" style="font-weight: bold; font-size: 1.05em; margin-bottom: 4px; color: #FFFFFF;">${person.name}</div>
+                                <div class="org-node-role" style="font-size: 0.9em; color: #999999; margin-bottom: 4px;">${person.role}</div>
+                                <div class="org-node-dept" style="font-size: 0.8em; color: #FFC107; font-style: italic;">${person.department || '—'}</div>
+                            </div>`;
                     
                     if (children && children.length > 0) {
-                        html += '<div class="org-node-children">';
-                        children.forEach(child => {
-                            html += '<div class="org-child-wrapper">';
-                            html += renderOrgNode(child.person, child.children);
+                        if (children.length === 1) {
+                            // Single child - only vertical line, no horizontal line
+                            html += '<div class="org-children org-single-child">';
+                            html += '<div class="org-connector-line"></div>';
+                            html += renderOrgNode(children[0].person, children[0].children);
                             html += '</div>';
-                        });
-                        html += '</div>';
+                        } else {
+                            // Multiple children - show horizontal line with branch connectors
+                            html += '<div class="org-children">';
+                            html += '<div class="org-connector-line"></div>';
+                            html += '<div class="org-children-container">';
+                            
+                            children.forEach((child, idx) => {
+                                html += '<div class="org-child">';
+                                html += '<div class="org-branch-connector"></div>';
+                                html += renderOrgNode(child.person, child.children);
+                                html += '</div>';
+                            });
+                            
+                            html += '</div></div>';
+                        }
                     }
                     
+                    html += '</div>';
                     return html;
                 }
 
-                // Build org chart from data
-                let html = '<div class="org-tree">';
+                // Build org chart from roots
+                let html = '<div class="org-chart-container">';
                 
-                // CEO at top level
-                const ceoLevel = `<div class="org-level">${renderOrgNode(data.ceo, data.directReports)}</div>`;
-                html += ceoLevel;
+                if (data.roots.length === 1) {
+                    // Single root - typical hierarchy
+                    html += renderOrgNode(data.roots[0].person, data.roots[0].children, true);
+                } else {
+                    // Multiple roots - show as separate trees side-by-side
+                    html += '<div class="org-multiple-roots">';
+                    data.roots.forEach(root => {
+                        html += '<div class="org-tree-section">' + renderOrgNode(root.person, root.children, true) + '</div>';
+                    });
+                    html += '</div>';
+                }
                 
                 html += '</div>';
                 document.getElementById('orgchart-content').innerHTML = html;
             } catch (error) {
                 console.error('Error loading org chart:', error);
-                document.getElementById('orgchart-content').innerHTML = '<div class="empty-state">No org chart data available</div>';
+                document.getElementById('orgchart-content').innerHTML = '<div class="empty-state">Failed to load organization chart</div>';
+            }
+        }
+
+        // Toggle add form visibility
+        function toggleAddForm(type) {
+            const formDiv = document.getElementById(`add-form-${type}`);
+            if (!formDiv) return;
+            const isHidden = formDiv.style.display === 'none';
+            formDiv.style.display = isHidden ? 'block' : 'none';
+            const btn = document.querySelector(`[onclick="toggleAddForm('${type}')"]`);
+            if (btn) {
+                const labels = { risk: '+ Add Risk', member: '+ Add Member', vendor: '+ Add Vendor' };
+                btn.textContent = isHidden ? '\u2715 Cancel' : (labels[type] || '+ Add');
+            }
+        }
+
+        // Show CSV format help with mandatory fields
+        function showCsvFormatHelp(entityType) {
+            const formats = {
+                'customers': {
+                    title: 'Vendor CSV Format',
+                    mandatory: ['customer_id', 'env_id', 'name'],
+                    description: 'Required fields are marked with *',
+                    fields: [
+                        '* customer_id - Unique identifier for vendor (e.g., VEND-1001, VEND-1002)',
+                        '* env_id - Environment ID (env-001, env-002, etc)',
+                        '* name - Vendor name',
+                        'tier - Tier level (Gold, Silver, Platinum, etc)',
+                        'onboarded_date - Date in format YYYY-MM-DD',
+                        'business_unit - Business unit name',
+                        'contact_name - Contact person name',
+                        'contact_email - Contact email address',
+                        'status - Status (active, inactive, pending)',
+                        'tags - Comma-separated tags'
+                    ]
+                },
+                'risks': {
+                    title: 'Risk CSV Format',
+                    mandatory: ['risk_id', 'env_id', 'title'],
+                    description: 'Required fields are marked with *',
+                    fields: [
+                        '* risk_id - Unique identifier for risk',
+                        '* env_id - Environment ID',
+                        '* title - Risk title',
+                        'risk_source - Source of risk',
+                        'risk_category - Category of risk',
+                        'impact_rating - Impact (CATASTROPHIC, MAJOR, MODERATE, MINOR, INSIGNIFICANT)',
+                        'likelihood_rating - Likelihood (CERTAIN, LIKELY, POSSIBLE, UNLIKELY, RARE)',
+                        'inherent_rating - Inherent risk rating',
+                        'mitigation_status - Status of mitigation',
+                        'residual_risk - Residual risk value',
+                        'severity - Severity level',
+                        'description - Risk description',
+                        'affected_resources - Affected resources/services',
+                        'recommendation - Recommended actions',
+                        'identified_date - Date identified (YYYY-MM-DD)',
+                        'mitigated_date - Date mitigated (YYYY-MM-DD)',
+                        'jira_ticket - JIRA ticket reference',
+                        'treatment_owner - Owner of treatment',
+                        'risk_owner - Owner of risk',
+                        'treatment_mitigation_plan - Mitigation plan details',
+                        'risk_mitigation_strategy - Strategy (TREAT, ACCEPT, TRANSFER, AVOID)',
+                        'service_application - Service/Application name',
+                        'organization_unit - Organization unit'
+                    ]
+                },
+                'team-members': {
+                    title: 'Team Member CSV Format',
+                    mandatory: ['name', 'role'],
+                    description: 'Required fields are marked with * (Member ID is auto-generated)',
+                    fields: [
+                        '* name - Full name',
+                        '* role - Job role/title',
+                        'email - Email address',
+                        'department - Department name',
+                        'reports_to - Manager/Supervisor name',
+                        'status - Status (active, inactive)'
+                    ]
+                }
+            };
+
+            const format = formats[entityType];
+            if (!format) {
+                alert('Unknown entity type');
+                return;
+            }
+
+            let helpText = `📋 ${format.title}\n\n${format.description}\n\n`;
+            helpText += '=== CSV Header Row ===\n';
+            helpText += format.fields.join('\n');
+            helpText += '\n\n✓ Copy-paste this CSV header:\n';
+            helpText += format.fields.map(f => f.split(' - ')[0].replace('* ', '')).join(',');
+
+            alert(helpText);
+        }
+
+        async function handleCsvUpload(event, entityType) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const endpoints = {
+                    'risks': '/api/risks/upload-csv',
+                    'customers': '/api/customers/upload-csv',
+                    'team-members': '/api/team-members/upload-csv'
+                };
+
+                const endpoint = endpoints[entityType];
+                if (!endpoint) {
+                    alert('Invalid entity type');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    const message = `✓ Successfully inserted ${result.inserted} records`;
+                    const skipped = result.skipped > 0 ? `\n⚠ Skipped ${result.skipped} rows` : '';
+                    const errorList = result.errors && result.errors.length > 0 
+                        ? `\n\nFirst errors:\n${result.errors.slice(0, 3).join('\n')}`
+                        : '';
+                    
+                    alert(message + skipped + errorList);
+                    
+                    // Reload the appropriate list
+                    if (entityType === 'risks') loadRisksList();
+                    else if (entityType === 'customers') loadEnvironmentsList();
+                    else if (entityType === 'team-members') {
+                        loadSecurityTeam();
+                        loadOrgChart();
+                    }
+                } else {
+                    alert(`Error: ${result.error}`);
+                }
+            } catch (err) {
+                alert(`Upload failed: ${err.message}`);
+            } finally {
+                // Reset file input
+                event.target.value = '';
             }
         }
 
         // Load initial overview
-        document.addEventListener('DOMContentLoaded', loadOverview);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOverview();
+
+            // Vendor form submit handler
+            document.getElementById('add-vendor-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const newVendor = {
+                    customer_id: document.getElementById('vendor-id').value,
+                    name: document.getElementById('vendor-name').value,
+                    env_id: document.getElementById('vendor-env').value,
+                    tier: document.getElementById('vendor-tier').value,
+                    business_unit: document.getElementById('vendor-bu').value,
+                    contact_name: document.getElementById('vendor-contact').value,
+                    contact_email: document.getElementById('vendor-email').value,
+                    status: document.getElementById('vendor-status').value
+                };
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/customers`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newVendor)
+                    });
+                    if (response.ok) {
+                        loadEnvironmentsList();
+                        e.target.reset();
+                        toggleAddForm('vendor');
+                    } else {
+                        const err = await response.json();
+                        alert('Error: ' + (err.error || 'Could not add vendor'));
+                    }
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                }
+            });
+
+            // Risk form submit handler
+            document.getElementById('add-risk-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const newRisk = {
+                    risk_id: document.getElementById('risk-id').value,
+                    env_id: document.getElementById('risk-env').value,
+                    title: document.getElementById('risk-title').value,
+                    severity: document.getElementById('risk-severity').value || 'medium',
+                    description: document.getElementById('risk-desc').value,
+                    affected_resources: document.getElementById('risk-service').value.split(',').map(r => r.trim()).filter(r => r),
+                    recommendation: document.getElementById('risk-rec').value,
+                    risk_source: document.getElementById('risk-source').value,
+                    risk_to: document.getElementById('risk-to').value,
+                    risk_category: document.getElementById('risk-category').value,
+                    service_application: document.getElementById('risk-service').value,
+                    organization_unit: document.getElementById('risk-org-unit').value,
+                    impact_rating: document.getElementById('risk-impact').value,
+                    likelihood_rating: document.getElementById('risk-likelihood').value,
+                    inherent_rating: document.getElementById('risk-inherent').value,
+                    risk_owner: document.getElementById('risk-owner').value,
+                    treatment_mitigation_plan: document.getElementById('risk-mitigation-plan').value,
+                    treatment_owner: document.getElementById('risk-treatment-owner').value,
+                    risk_mitigation_strategy: document.getElementById('risk-mitigation-strategy').value,
+                    risk_identified_date: document.getElementById('risk-identified-date').value,
+                    risk_mitigated_date: document.getElementById('risk-mitigated-date').value,
+                    mitigation_status: document.getElementById('risk-mitigation-status').value,
+                    residual_risk: document.getElementById('risk-residual').value,
+                    jira_ticket: document.getElementById('risk-jira').value
+                };
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/risks`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newRisk)
+                    });
+                    if (response.ok) {
+                        loadRisksList();
+                        e.target.reset();
+                        toggleAddForm('risk');
+                    } else {
+                        alert('Error adding risk');
+                    }
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                }
+            });
+
+            // Team member form submit handler
+            document.getElementById('add-member-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const newMember = {
+                    member_id: document.getElementById('member-id').value,
+                    name: document.getElementById('member-name').value,
+                    role: document.getElementById('member-role').value,
+                    email: document.getElementById('member-email').value,
+                    department: document.getElementById('member-dept').value,
+                    reports_to: document.getElementById('member-reports').value,
+                    status: 'active'
+                };
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/team-members`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newMember)
+                    });
+                    if (response.ok) {
+                        loadSecurityTeam();
+                        loadOrgChart();
+                        e.target.reset();
+                        toggleAddForm('member');
+                    } else {
+                        alert('Error adding team member');
+                    }
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                }
+            });
+        });
     </script>
 </body>
 </html>
