@@ -329,11 +329,36 @@ extraEnv: []
 # ── Extra volume mounts / volumes ─────────────────────────────────────────────
 extraVolumeMounts: []
 extraVolumes: []
-# ── PostgreSQL configuration ───────────────────────────────────────────────────────────────
+
+# ── PostgreSQL configuration ─────────────────────────────────────────────────
 postgres:
+  # Set to false when using an external PostgreSQL endpoint (RDS/Azure/GCP or shared cluster DB).
   enabled: true
-  host: postgres              # service name
+  # App connectivity settings (used by Flask env vars regardless of enabled=true/false).
+  host: postgres
   port: 5432
   database: grcdb
   username: grcuser
-  password: grcpassword       # Change this in production! Use secrets management (e.g., AWS Secrets Manager, HashiCorp Vault)
+  password: grcpassword
+
+  # Optional: existing Kubernetes secret that holds DB credentials.
+  # If set, chart will not create a DB credentials secret.
+  existingSecret: ""
+  existingSecretPasswordKey: password
+  # If provided, DB_USER is read from this key in existingSecret.
+  # If empty, DB_USER uses postgres.username above.
+  existingSecretUsernameKey: ""
+
+  # Internal PostgreSQL container settings (only used when enabled=true).
+  image: postgres:16-alpine
+  imagePullPolicy: IfNotPresent
+  persistence:
+    size: 5Gi
+    storageClassName: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

@@ -18,6 +18,7 @@ spec:
         # Roll pods automatically when ConfigMap data or Secret changes
         checksum/config: {{ toYaml .Values.configData | sha256sum }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        checksum/db-secret: {{ include (print $.Template.BasePath "/db-secret.yaml") . | sha256sum }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -63,12 +64,19 @@ spec:
             - name: DB_NAME
               value: {{ .Values.postgres.database | quote }}
             - name: DB_USER
+              {{- if and .Values.postgres.existingSecret .Values.postgres.existingSecretUsernameKey }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "grc-portal.dbSecretName" . }}
+                  key: {{ .Values.postgres.existingSecretUsernameKey | quote }}
+              {{- else }}
               value: {{ .Values.postgres.username | quote }}
+              {{- end }}
             - name: DB_PASS
               valueFrom:
                 secretKeyRef:
-                  name: postgres-secret
-                  key: password
+                  name: {{ include "grc-portal.dbSecretName" . }}
+                  key: {{ .Values.postgres.existingSecretPasswordKey | quote }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

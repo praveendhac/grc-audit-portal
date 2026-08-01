@@ -46,7 +46,7 @@ For detailed step-by-step instructions, see [README.md - Method 3: Kubernetes wi
 
 The GRC Portal Helm chart packages the complete 3-tier application stack for deployment to Kubernetes clusters. It includes:
 
-- **PostgreSQL StatefulSet**: Persistent database with automatic initialization
+- **Optional PostgreSQL StatefulSet**: Internal database (can be disabled for managed DB)
 - **Flask Deployment**: Scalable REST API servers
 - **ConfigMaps**: Application configuration and SQL initialization scripts
 - **Secrets**: Sensitive credentials management
@@ -126,26 +126,23 @@ env:
 ```yaml
 env:
   - name: DB_USER
-    valueFrom:
-      secretKeyRef:
-        name: postgres-credentials
-        key: username
+    value: "{{ .Values.postgres.username }}"
   - name: DB_PASS
     valueFrom:
       secretKeyRef:
-        name: postgres-credentials
-        key: password
+        name: {{ include "grc-portal.dbSecretName" . }}
+        key: {{ .Values.postgres.existingSecretPasswordKey }}
 ```
 
 #### Resource Limits
 ```yaml
 resources:
   requests:
-    memory: {{ .Values.flask.resources.requests.memory | quote }}
-    cpu: {{ .Values.flask.resources.requests.cpu | quote }}
+    memory: {{ .Values.resources.requests.memory | quote }}
+    cpu: {{ .Values.resources.requests.cpu | quote }}
   limits:
-    memory: {{ .Values.flask.resources.limits.memory | quote }}
-    cpu: {{ .Values.flask.resources.limits.cpu | quote }}
+    memory: {{ .Values.resources.limits.memory | quote }}
+    cpu: {{ .Values.resources.limits.cpu | quote }}
 ```
 
 #### Volume Mounts
@@ -215,18 +212,18 @@ service:
 
 # Flask application settings
 flask:
-  debug: false
   port: 5400
   env: production
-  
-  # Resource allocation
-  resources:
-    requests:
-      memory: "256Mi"
-      cpu: "100m"
-    limits:
-      memory: "512Mi"
-      cpu: "500m"
+  secretKey: ""
+
+# App resource allocation
+resources:
+  requests:
+    memory: "128Mi"
+    cpu: "100m"
+  limits:
+    memory: "256Mi"
+    cpu: "500m"
 
 # PostgreSQL configuration
 postgres:
@@ -236,10 +233,14 @@ postgres:
   database: grcdb
   username: grcuser
   password: grcpassword
+  existingSecret: ""
+  existingSecretPasswordKey: password
+  existingSecretUsernameKey: ""
+  image: postgres:16-alpine
+  imagePullPolicy: IfNotPresent
   
   # Storage configuration
   persistence:
-    enabled: true
     size: 5Gi
     storageClassName: ""  # Use default storage class
   
@@ -318,6 +319,42 @@ nodeSelector: {}
 
 # Tolerations
 tolerations: []
+```
+
+### Database Connectivity Profiles
+
+Use one of these two profiles based on where PostgreSQL runs.
+
+**Profile A: Internal PostgreSQL in cluster**
+```yaml
+postgres:
+  enabled: true
+  host: postgres
+  port: 5432
+  database: grcdb
+  username: grcuser
+  password: change-me
+```
+
+**Profile B: External managed PostgreSQL (AWS RDS / Azure Database for PostgreSQL / Cloud SQL)**
+```yaml
+postgres:
+  enabled: false
+  host: your-db-endpoint
+  port: 5432
+  database: grcdb
+  username: app_user
+  existingSecret: grc-db-credentials
+  existingSecretPasswordKey: password
+  existingSecretUsernameKey: username
+```
+
+Create the external credentials secret in the same namespace:
+```bash
+kubectl create secret generic grc-db-credentials \
+  --from-literal=username=app_user \
+  --from-literal=password='<db-password>' \
+  -n grc-prod
 ```
 
 ### Configuration Hierarchy
@@ -563,8 +600,7 @@ echo $NEW_PASS
 
 2. **Update secret**:
 ```bash
-kubectl create secret generic postgres-credentials \
-  --from-literal=username=grcuser \
+kubectl create secret generic grc-portal-db \
   --from-literal=password="$NEW_PASS" \
   --dry-run=client -o yaml | kubectl apply -f - -n grc-prod
 ```
@@ -591,7 +627,7 @@ kubectl set env deployment/grc-portal \
 
 **View secret values** (base64 decoded):
 ```bash
-kubectl get secret postgres-credentials -n grc-prod \
+kubectl get secret grc-portal-db -n grc-prod \
   -o jsonpath='{.data.password}' | base64 -d
 ```
 
@@ -604,7 +640,7 @@ volumeMounts:
 volumes:
   - name: secrets
     secret:
-      secretName: postgres-credentials
+      secretName: grc-portal-db
 ```
 
 ## Deployment Examples
@@ -623,8 +659,8 @@ helm install grc-portal ./helm/grc-portal \
 ```bash
 helm install grc-portal ./helm/grc-portal \
   -n grc-prod \
-  --set flask.resources.requests.memory=512Mi \
-  --set flask.resources.limits.memory=1Gi \
+  --set resources.requests.memory=512Mi \
+  --set resources.limits.memory=1Gi \
   --set postgres.persistence.size=10Gi
 ```
 
@@ -636,14 +672,15 @@ cat > prod-values.yaml << 'EOF'
 replicaCount: 3
 
 flask:
-  debug: false
-  resources:
-    requests:
-      memory: 512Mi
-      cpu: 250m
-    limits:
-      memory: 1Gi
-      cpu: 500m
+  env: production
+
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 250m
+  limits:
+    memory: 1Gi
+    cpu: 500m
 
 postgres:
   persistence:

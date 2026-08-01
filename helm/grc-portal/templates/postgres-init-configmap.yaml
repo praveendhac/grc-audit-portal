@@ -1,8 +1,9 @@
+{{- if .Values.postgres.enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: postgres-init-script
-  namespace: grc-prod
+  namespace: {{ .Release.Namespace }}
 data:
   init.sql: |
     -- Create environments table
@@ -103,3 +104,4 @@ data:
     CREATE INDEX IF NOT EXISTS idx_customers_status ON customers(status);
     CREATE INDEX IF NOT EXISTS idx_team_members_member_id ON team_members(member_id);
     CREATE INDEX IF NOT EXISTS idx_team_members_status ON team_members(status);
+  {{- end }}

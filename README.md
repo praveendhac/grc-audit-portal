@@ -82,13 +82,28 @@ SECRET_KEY=your-secret-key     # Session encryption key (generate with: openssl 
 
 **Kubernetes Deployment** (via values.yaml):
 ```yaml
-environment:
-  FLASK_ENV: production
-  PYTHONUNBUFFERED: "1"
+flask:
+  env: production
+  secretKey: "" # leave empty to auto-generate
 
-secrets:
-  DB_USER: grcuser
-  SECRET_KEY: your-secret-key-here
+postgres:
+  # Internal PostgreSQL (in-cluster)
+  enabled: true
+  host: postgres
+  port: 5432
+  database: grcdb
+  username: grcuser
+  password: grcpassword
+
+  # External PostgreSQL (RDS/Azure/GCP/self-managed):
+  # enabled: false
+  # host: your-db-endpoint
+  # port: 5432
+  # database: grcdb
+  # username: grcuser
+  # existingSecret: grc-db-credentials
+  # existingSecretPasswordKey: password
+  # existingSecretUsernameKey: username
 ```
 
 #### Connection Retry Configuration
@@ -637,12 +652,9 @@ services:
       DB_PORT: 5432
       DB_NAME: grcdb
       DB_USER: grcuser
-      DB_PASS_FILE: /run/secrets/db_password
+      DB_PASS: grcpassword
       FLASK_ENV: production
-      SECRET_KEY_FILE: /run/secrets/flask_secret_key
-    secrets:
-      - db_password
-      - flask_secret_key
+      SECRET_KEY: change-me
     ports:
       - "5400:5400"
     networks:
@@ -838,10 +850,26 @@ resources:
     cpu: 250m
     memory: 256Mi
 
-postgresql:
+postgres:
   enabled: true
+  host: postgres
+  port: 5432
+  database: grcdb
+  username: grcuser
+  password: grcpassword
   persistence:
     size: 10Gi
+
+# For managed PostgreSQL (RDS/Azure/GCP), disable internal DB:
+# postgres:
+#   enabled: false
+#   host: your-managed-db-endpoint
+#   port: 5432
+#   database: grcdb
+#   username: app_user
+#   existingSecret: grc-db-credentials
+#   existingSecretPasswordKey: password
+#   existingSecretUsernameKey: username
 
 ingress:
   enabled: true
@@ -864,18 +892,32 @@ kubectl config set-context --current --namespace=grc-prod
 
 #### Step 4: Create Kubernetes Secrets
 
-**Create database password secret**:
+**Create Flask secret (required if you do not set `flask.secretKey`)**:
 ```bash
-kubectl create secret generic postgres-credentials \
-  --from-literal=password=grcpassword \
+kubectl create secret generic grc-portal-secret \
+  --from-literal=secret-key=$(openssl rand -hex 32) \
   -n grc-prod
 ```
 
-**Create Flask secret key**:
+**Optional: Create external DB credentials secret** (use when `postgres.enabled=false` and `postgres.existingSecret` is set):
 ```bash
-kubectl create secret generic flask-secrets \
-  --from-literal=SECRET_KEY=$(openssl rand -hex 32) \
+kubectl create secret generic grc-db-credentials \
+  --from-literal=username=app_user \
+  --from-literal=password='<db-password>' \
   -n grc-prod
+```
+
+Then set these values in your external values file:
+```yaml
+postgres:
+  enabled: false
+  host: your-db-endpoint
+  port: 5432
+  database: grcdb
+  username: app_user
+  existingSecret: grc-db-credentials
+  existingSecretPasswordKey: password
+  existingSecretUsernameKey: username
 ```
 
 #### Step 5: Deploy Using Helm
@@ -965,6 +1007,24 @@ kubectl get all -n grc-prod
 
 # Check persistent volume claim
 kubectl get pvc -n grc-prod
+
+# Validate DB connectivity from one app pod
+POD=$(kubectl get pod -n grc-prod -l app.kubernetes.io/name=grc-portal -o jsonpath='{.items[0].metadata.name}')
+kubectl exec -it "$POD" -n grc-prod -- sh -c 'python - <<"PY"
+import os
+import psycopg2
+conn = psycopg2.connect(
+  host=os.environ["DB_HOST"],
+  port=os.environ["DB_PORT"],
+  dbname=os.environ["DB_NAME"],
+  user=os.environ["DB_USER"],
+  password=os.environ["DB_PASS"],
+)
+cur = conn.cursor()
+cur.execute("select 1")
+print(cur.fetchone())
+conn.close()
+PY'
 ```
 
 #### Production Kubernetes Deployment Checklist
@@ -1316,8 +1376,8 @@ docker-compose restart postgres flask
 
 **Kubernetes**:
 ```bash
-# Update secret
-kubectl create secret generic postgres-credentials \
+# Update DB secret created by the chart (default name for release 'grc-portal')
+kubectl create secret generic grc-portal-db \
   --from-literal=password=newpassword \
   --dry-run=client -o yaml | kubectl apply -f - -n grc-prod
 
@@ -2197,7 +2257,7 @@ kubectl logs <flask-pod-name> -n grc-prod | grep -i "database\|error"
 
 **Verify credentials**:
 ```bash
-kubectl get secret postgres-credentials -n grc-prod -o yaml
+kubectl get secret grc-portal-db -n grc-prod -o yaml
 ```
 
 **Test connectivity**:

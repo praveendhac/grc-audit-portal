@@ -67,6 +67,17 @@ Flask secret name.
 {{- end }}
 
 {{/*
+Database credentials secret name.
+*/}}
+{{- define "grc-portal.dbSecretName" -}}
+{{- if .Values.postgres.existingSecret }}
+{{- .Values.postgres.existingSecret }}
+{{- else }}
+{{- printf "%s-db" (include "grc-portal.fullname" .) }}
+{{- end }}
+{{- end }}
+
+{{/*
 PVC name.
 */}}
 {{- define "grc-portal.pvcName" -}}

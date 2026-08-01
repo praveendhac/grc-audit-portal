@@ -25,7 +25,10 @@ Complete reference for the GRC Portal database including schema design, credenti
 
 ## Overview
 
-The GRC Portal uses PostgreSQL 16 as its primary data store. The database is deployed as a Kubernetes StatefulSet with persistent storage and automatic schema initialization.
+The GRC Portal uses PostgreSQL 16 as its primary data store. In Kubernetes, you can run PostgreSQL in two supported modes:
+
+- **Internal mode**: Chart-managed PostgreSQL StatefulSet (`postgres.enabled=true`)
+- **External mode**: Managed or shared PostgreSQL endpoint (`postgres.enabled=false`) such as AWS RDS, Azure Database for PostgreSQL, or Google Cloud SQL
 
 ### Key Characteristics
 
@@ -33,11 +36,36 @@ The GRC Portal uses PostgreSQL 16 as its primary data store. The database is dep
 |-----------|-------|
 | **Database Type** | PostgreSQL |
 | **Version** | 16 (Alpine) |
-| **Deployment Type** | Kubernetes StatefulSet |
+| **Deployment Type** | Internal StatefulSet or external managed service |
 | **Storage** | PersistentVolumeClaim (5Gi default) |
 | **Replication** | Single instance (can be scaled manually) |
 | **Backup** | Manual pg_dump via kubectl |
 | **Connection Pool** | SQLAlchemy with default pool settings |
+
+### Kubernetes Connectivity Modes
+
+**Internal PostgreSQL**
+```yaml
+postgres:
+  enabled: true
+  host: postgres
+  port: 5432
+  database: grcdb
+  username: grcuser
+```
+
+**External PostgreSQL (RDS/Azure/GCP/self-managed)**
+```yaml
+postgres:
+  enabled: false
+  host: your-db-endpoint
+  port: 5432
+  database: grcdb
+  username: app_user
+  existingSecret: grc-db-credentials
+  existingSecretPasswordKey: password
+  existingSecretUsernameKey: username
+```
 
 ## Database Architecture
 
@@ -254,7 +282,7 @@ CREATE INDEX idx_team_members_status ON team_members(status);
 | Credential | Default Value | Location |
 |-----------|---------------|----------|
 | **DB User** | grcuser | Environment variable `DB_USER` |
-| **DB Password** | grcpassword | Kubernetes Secret `postgres-credentials` |
+| **DB Password** | grcpassword | Kubernetes Secret `grc-portal-db` (default release name) |
 | **DB Name** | grcdb | Environment variable `DB_NAME` |
 | **DB Host** | postgres | Environment variable `DB_HOST` |
 | **DB Port** | 5432 | Environment variable `DB_PORT` |
@@ -265,13 +293,13 @@ CREATE INDEX idx_team_members_status ON team_members(status);
 
 ```bash
 # View secret metadata
-kubectl get secret postgres-credentials -n grc-prod
+kubectl get secret grc-portal-db -n grc-prod
 
 # View secret values (base64 encoded)
-kubectl get secret postgres-credentials -n grc-prod -o yaml
+kubectl get secret grc-portal-db -n grc-prod -o yaml
 
 # Decode password
-kubectl get secret postgres-credentials -n grc-prod \
+kubectl get secret grc-portal-db -n grc-prod \
   -o jsonpath='{.data.password}' | base64 -d
 ```
 
@@ -282,14 +310,11 @@ Secrets are injected as environment variables in Flask deployment:
 ```yaml
 env:
   - name: DB_USER
-    valueFrom:
-      secretKeyRef:
-        name: postgres-credentials
-        key: username
+    value: "grcuser"
   - name: DB_PASS
     valueFrom:
       secretKeyRef:
-        name: postgres-credentials
+        name: grc-portal-db
         key: password
 ```
 
@@ -300,8 +325,7 @@ env:
 1. **Create new secret**:
 ```bash
 NEW_PASSWORD="$(openssl rand -base64 32)"
-kubectl create secret generic postgres-credentials \
-  --from-literal=username=grcuser \
+kubectl create secret generic grc-portal-db \
   --from-literal=password="$NEW_PASSWORD" \
   --dry-run=client -o yaml | kubectl apply -f - -n grc-prod
 ```
@@ -336,7 +360,7 @@ EOF
 
 2. **Update Kubernetes secret**:
 ```bash
-kubectl create secret generic postgres-credentials \
+kubectl create secret generic grc-portal-db \
   --from-literal=username=newuser \
   --from-literal=password=newpassword \
   --dry-run=client -o yaml | kubectl apply -f - -n grc-prod
@@ -489,6 +513,14 @@ DB_NAME=grcdb
 
 # Or fully qualified
 DB_HOST=postgres.grc-prod.svc.cluster.local
+```
+
+**Managed PostgreSQL Connection** (external):
+```bash
+DB_HOST=mydb.abc123.ap-south-1.rds.amazonaws.com  # or Azure/GCP endpoint
+DB_PORT=5432
+DB_NAME=grcdb
+DB_USER=app_user
 ```
 
 **External Connection** (via port-forward):
@@ -1079,7 +1111,7 @@ kubectl exec postgres-0 -n grc-prod -- psql -U grcuser -d grcdb \
 
 3. **Update Kubernetes secret**:
 ```bash
-kubectl create secret generic postgres-credentials \
+kubectl create secret generic grc-portal-db \
   --from-literal=username=grcuser \
   --from-literal=password="$NEW_PASS" \
   --dry-run=client -o yaml | kubectl apply -f - -n grc-prod
@@ -1134,7 +1166,7 @@ kubectl logs postgres-0 -n grc-prod | tail -20
 4. **Verify credentials are correct**:
 ```bash
 # Kubernetes
-kubectl get secret postgres-credentials -n grc-prod -o jsonpath='{.data.password}' | base64 -d
+kubectl get secret grc-portal-db -n grc-prod -o jsonpath='{.data.password}' | base64 -d
 ```
 
 ### CSV Upload Failures
